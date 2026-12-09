@@ -701,6 +701,7 @@
     .seg.erase.layerseg { margin-left: 0; }
     #toolSeg { margin-left: 0; width: 100%; }
     #toolSeg > button { flex: 1; }
+    .matsec #mat { max-height: calc(50vh + 44px); overflow: auto; } /* gleich hoch wie die Blocks-Box (Liste + Filterzeile) */
     body.iso3don .layerseg #layer + .dd { opacity: .35; pointer-events: none; filter: grayscale(1); }
   }
 </style>
@@ -2454,6 +2455,7 @@ function applyPlatform(key) {
     return '<!DOCTYPE html>\n' + root.outerHTML;
   })();
   const $ = (id) => document.getElementById(id);
+  const mobileView = () => matchMedia('(max-width: 860px)').matches; let mobVH = null, mobVW = 0; // Handy-Layout
   const noHover = () => matchMedia('(max-width: 860px), (hover: none)').matches; // Handy/Touch: keine Vorschau beim Überfahren, erst beim Antippen
   // Zahnrad im Titel klappt die Einstellungen darunter auf und zu
   document.querySelectorAll('.gear[data-for]').forEach((g) => {
@@ -4909,7 +4911,9 @@ function applyPlatform(key) {
     const availableWidth = Math.max(1, wrap.clientWidth - 2);
     // Höhe bis zum unteren Fensterrand (Werkzeugleiste kann je nach Breite ein- oder zweizeilig sein)
     const wrapTop = wrap.getBoundingClientRect().top + window.scrollY;
-    const maxH = Math.max(280, window.innerHeight - wrapTop - (window.innerWidth >= 1200 ? 28 : 16));
+    // Handy: Höhe beim Scrollen nicht ändern (iOS blendet die Adressleiste ein/aus) – nur bei neuer Breite (Drehen) neu messen
+    if (mobileView()) { if (mobVH === null || window.innerWidth !== mobVW) { mobVW = window.innerWidth; mobVH = window.innerHeight; } } else mobVH = null;
+    const maxH = Math.max(280, (mobVH ?? window.innerHeight) - wrapTop - (window.innerWidth >= 1200 ? 28 : 16));
     wrap.style.maxHeight = `${maxH}px`;
     wrap.style.height = `${maxH}px`; // Vorschaubox immer gleich hoch, egal ob Hoch- oder Querformat
     const availableHeight = maxH - 2;
