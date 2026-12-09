@@ -9,11 +9,11 @@ No installation, no server, no upload – your pictures stay on your computer.
 
 ## Credits
 
-MapartLab stands on the shoulders of these projects and people – thank you!
+MapartLab builds upon the work of these projects – thank you!
 
 - **[MapartCraft](https://github.com/rebane2001/mapartcraft)** by rebane2001 – the original map art tool. The colour data, staircasing and support logic, dithering and many features of MapartLab come from it.
-- **[MapartCraft Local Studio](https://axopupelbruh.github.io/mapartcraft/)** – the fork with scaling, cleanup and palette tools that inspired several features here.
-- **[DaMapArts](https://github.com/iiroak/DaMapArts)** – the base of this page (block lists, versions, textures).
+- **[MapartCraft Local Studio](https://axopupelbruh.github.io/mapartcraft/)** by AxopupelBruh (based on [mike2b2t's MapartCraft fork](https://github.com/mike2b2t/mapartcraft)) – the fork with scaling, cleanup and palette tools that inspired several features here.
+- **[DaMapArts](https://github.com/iiroak/DaMapArts)** by iiroak – the base of this page (block lists, versions, textures).
 - **[PNG-to-NBT](https://github.com/EvModder/PNG-to-NBT)** by EvModder – the Color Suppression NBT generator, built in (CC BY-NC-SA 4.0).
 - **CrubTech** by crubleigh – the 2-layer Color Suppression platform. Thanks also to **Kades__** and **DividedByZer0** for the suppression research and guides.
 - The **2b2t map art community**.
