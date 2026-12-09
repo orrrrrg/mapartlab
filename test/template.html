@@ -2941,6 +2941,10 @@ function applyPlatform(key) {
     if (/carpet$/.test(id)) return { slab: 1 / 16 }; // flache Fläche wie ein sehr flacher Würfel (Nachbarn verdecken die Kanten)
     if (/pressure_plate$/.test(id)) return { boxes: [[1 / 16, 0, 1 / 16]] };
     if (/snow$/.test(id)) return { slab: 2 / 16 };
+    if (/_slab$/.test(id) || id === 'sculk_shrieker') return { slab: 8 / 16 }; // untere Halbstufe
+    if (/trapdoor$/.test(id)) return { slab: 3 / 16 }; // Falltür (unten, zu)
+    if (/brewing_stand|iron_bars/.test(id)) return { boxes: [[0.3, 0, 0.8]] }; // stehendes Bild (ohne Texturen: Kästchen)
+    if (ISO_ICON3D.test(id)) return { icon: true, boxes: [[0.18, 0, 0.64]] }; // Modell als 3D-Bild (ohne Texturen: Kästchen)
     if (/petals|lichen/.test(id)) return { boxes: [[0.08, 0, 0.03]] };
     if (id === 'resin_clump') return { patches: [[0.12, 0.55, 0.36, 0.8], [0.4, 0.32, 0.66, 0.58], [0.66, 0.6, 0.86, 0.82], [0.58, 0.1, 0.8, 0.28], [0.12, 0.14, 0.32, 0.34]] }; // flache Flecken
     if (id === 'cobweb') return { boxes: [[0.12, 0.12, 0.76, 0, [222, 226, 230]]] }; // Spinnennetz: schwebend, ohne Textur als helles Kästchen
@@ -2960,6 +2964,21 @@ function applyPlatform(key) {
   isoTexImg.onload = () => { isoTexOk = true; isoTexCache.clear(); isoQueue(10); };
   isoTexImg.src = 'assets/textures.png';
   const isoTexCache = new Map();
+  // Zusätzliche Flächen aus den Minecraft-Texturen (test/build_tex_extra.py): «#top» = eigene Oberseite, «#side» = Seite von Stufen/Treppen
+  const TEX_EXTRA = new Map(["acacia_log#side","acacia_log#top","acacia_slab#side","andesite_slab#side","bamboo_block#side","bamboo_block#top","bamboo_mosaic_slab#side","bamboo_slab#side","basalt#side","basalt#top","birch_log#side","birch_log#top","birch_slab#side","blackstone#side","blackstone#top","blackstone_slab#side","blackstone_slab#top","bone_block#side","bone_block#top","bookshelf#side","bookshelf#top","brick_slab#side","cherry_log#side","cherry_log#top","cherry_slab#side","chiseled_bookshelf#side","chiseled_bookshelf#top","cobbled_deepslate_slab#side","cobblestone_slab#side","crafting_table#side","crafting_table#top","crimson_nylium#side","crimson_nylium#top","crimson_slab#side","crimson_stem#side","crimson_stem#top","dark_oak_log#side","dark_oak_log#top","dark_oak_slab#side","dark_prismarine_slab#side","deepslate#side","deepslate#top","diorite_slab#side","dried_kelp_block#side","dried_kelp_block#top","end_stone_brick_slab#side","granite_slab#side","hay_block#side","hay_block#top","jukebox#side","jukebox#top","jungle_log#side","jungle_log#top","jungle_slab#side","mangrove_log#side","mangrove_log#top","mangrove_slab#side","melon#side","melon#top","mossy_cobblestone_slab#side","mud_brick_slab#side","mycelium#side","mycelium#top","nether_brick_slab#side","oak_log#side","oak_log#top","oak_slab#side","ochre_froglight#side","ochre_froglight#top","pale_oak_log#side","pale_oak_log#top","pale_oak_slab#side","pearlescent_froglight#side","pearlescent_froglight#top","podzol#side","podzol#top","prismarine_brick_slab#side","prismarine_slab#side","pumpkin#side","pumpkin#top","purpur_slab#side","quartz_block#side","quartz_block#top","quartz_slab#side","quartz_slab#top","red_nether_brick_slab#side","red_sandstone#side","red_sandstone#top","red_sandstone_slab#side","red_sandstone_slab#top","resin_brick_slab#side","sandstone#side","sandstone#top","sandstone_slab#side","sandstone_slab#top","sculk_catalyst#side","sculk_catalyst#top","sculk_shrieker#side","sculk_shrieker#top","smooth_stone_slab#side","smooth_stone_slab#top","spruce_log#side","spruce_log#top","spruce_slab#side","stone_brick_slab#side","stone_slab#side","stripped_cherry_log#side","stripped_cherry_log#top","stripped_crimson_stem#side","stripped_crimson_stem#top","stripped_warped_stem#side","stripped_warped_stem#top","target#side","target#top","tuff_slab#side","verdant_froglight#side","verdant_froglight#top","warped_nylium#side","warped_nylium#top","warped_slab#side","warped_stem#side","warped_stem#top","waxed_cut_copper_slab#side","waxed_exposed_cut_copper_slab#side","waxed_oxidized_cut_copper_slab#side","waxed_weathered_cut_copper_slab#side","chiseled_cinnabar","chiseled_sulfur","cinnabar","cinnabar_bricks","polished_cinnabar","polished_sulfur","poplar_log#side","poplar_log#top","poplar_planks","poplar_wood","potent_sulfur","stripped_poplar_log#side","stripped_poplar_log#top","stripped_poplar_wood","sulfur","sulfur_bricks"].map((k, i) => [k, i]));
+  const isoIcons = new Image(); isoIcons.onload = () => isoQueue(10); isoIcons.src = 'assets/block-icons.png'; // Inventar-Icons (48 px, Würfel x 3–45, y 1–46)
+  // 3D-Bild eines Modells in den Würfel des Felds legen (Bild: Inventar-Icon, sonst 3D-Icon aus textures.png mit Würfel x 2–30, y 0–31)
+  function isoIcon3d(g, name, P, X, Z, Y) {
+    const pts = [P(X, Z, Y), P(X + 1, Z, Y), P(X, Z + 1, Y), P(X + 1, Z + 1, Y), P(X, Z, Y + 1), P(X + 1, Z, Y + 1), P(X, Z + 1, Y + 1), P(X + 1, Z + 1, Y + 1)];
+    const x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0])), y0 = Math.min(...pts.map((q) => q[1])), y1 = Math.max(...pts.map((q) => q[1]));
+    const ii = ICON_NAMES.indexOf(name);
+    if (ii >= 0 && isoIcons.complete && isoIcons.naturalWidth) { const sx = (x1 - x0) / 42, sy = (y1 - y0) / 45; g.drawImage(isoIcons, ii * 48, 0, 48, 48, x0 - 3 * sx, y0 - 1 * sy, 48 * sx, 48 * sy); return true; }
+    const t = isoTex(name, g); if (!t) return false;
+    const sx = (x1 - x0) / 28, sy = (y1 - y0) / 31; g.drawImage(t.cv, x0 - 2 * sx, y0, 32 * sx, 32 * sy); return true;
+  }
+  const isoTexX = new Image(); let isoTexXOk = false;
+  isoTexX.onload = () => { isoTexXOk = true; for (const k of TEX_EXTRA.keys()) isoTexCache.delete(k); isoQueue(10); };
+  isoTexX.src = 'assets/textures-extra.png';
   const TNT_TOP = new Image(); TNT_TOP.onload = () => { isoTexCache.delete('tnt#top'); isoQueue(10); };
   TNT_TOP.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWOjo7qQxjbLxpWVlaRLRGxFScRER49pa71AAAAbklEQVR42iXMsQ3DMAwF0V9IrgkKUM8NHMjSAuYGAV3bVsL9Rwgc4rWHg3AA5QDaaMzkCbYfam4KqRdLjea79jOD2uqeRoLp22c7FMLD/b4Y1E6f/2ary1za04y9f55PkdvLi0Gdesklg1KAafgBYeAXnmoGTgcAAAAASUVORK5CYII='; // Minecraft-Textur tnt_top.png (16 × 16) © Mojang
   function isoTex(name, g) { // → { cv, pat } oder null
@@ -2995,6 +3014,11 @@ function applyPlatform(key) {
       }
       c2.putImageData(im, 0, 0); r = { cv, pat: g.createPattern(cv, 'repeat') }; isoTexCache.set(name, r); return r;
     }
+    if (TEX_EXTRA.has(name)) { // eigene Ober-/Seitenfläche
+      if (!isoTexXOk) return null;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 32; cv.getContext('2d').drawImage(isoTexX, TEX_EXTRA.get(name) * 32, 0, 32, 32, 0, 0, 32, 32);
+      r = { cv, pat: g.createPattern(cv, 'repeat') }; isoTexCache.set(name, r); return r;
+    }
     if (rc && isoTexOk) {
       const cv = document.createElement('canvas'); cv.width = cv.height = 32;
       const c2 = cv.getContext('2d');
@@ -3004,14 +3028,31 @@ function applyPlatform(key) {
     }
     isoTexCache.set(name, r); return r;
   }
-  const ISO_SPRITE = /cobweb|roots|eyeblossom|candle|dripstone|decorated_pot|sapling|flower|fern|bush|tulip|orchid|allium|bluet|daisy|poppy|dandelion|cornflower|lily|sprouts|fungus/;
-  const ISO_FLAT = /resin_clump|petals|lichen/;
+  const ISO_ICON3D = /_shelf$|copper_chest|copper_lantern|lightning_rod|golem_statue|sulfur_spike|dried_ghast|grindstone|composter|mangrove_roots/; // als fertiges 3D-Bild gezeichnet
+  const ISO_SPRITE = /brewing_stand|iron_bars|cobweb|roots|eyeblossom|candle|dripstone|decorated_pot|sapling|flower|fern|bush|tulip|orchid|allium|bluet|daisy|poppy|dandelion|cornflower|lily|sprouts|fungus/;
+  const ISO_FLAT = /resin_clump|petals|lichen|leaf_litter/;
+  // Stufen/Treppen: Seite aus den Minecraft-Texturen, sonst die des vollen Blocks (z. B. black_wool_slab → black_wool)
+  const texSide = (n, axis) => {
+    n = n.replace('minecraft:', '');
+    if (TEX_EXTRA.has(n + '#side')) return n + '#side';
+    const m = /^(.*?)_(slab|stairs)$/.exec(n);
+    if (m) { const b = m[1]; for (const c of [b, b + 's', b + '_planks', b + '_block', b.replace(/_brick$/, '_bricks')]) if (ICONS[c] || DATA_ICON[c]) return c; }
+    return isoTexName(n);
+  };
+  const texTop = (n, axis) => { // eigene Oberseite (Stämme nur stehend)
+    n = n.replace('minecraft:', '');
+    if (n === 'grass_block' || n === 'tnt') return n + '#top';
+    if (TEX_EXTRA.has(n + '#top') && (!axis || axis === 'y')) return n + '#top';
+    return texSide(n);
+  };
   const isoTexName = (n) => { // Fläche eines Blocks: Carpet = Wolle, Druckplatte = ihr Material
     n = n.replace('minecraft:', '');
+    if (/moss_carpet$/.test(n)) return n.replace('_carpet', '_block'); // (pale_)moss_carpet → Moosblock
     if (/_carpet$/.test(n)) return n.replace('_carpet', '_wool');
     if (n === 'light_weighted_pressure_plate') return 'gold_block';
     if (n === 'heavy_weighted_pressure_plate') return 'iron_block';
     if (n === 'stone_pressure_plate') return 'stone';
+    if (n === 'polished_blackstone_pressure_plate') return 'blackstone';
     if (/_pressure_plate$/.test(n)) return n.replace('_pressure_plate', '_planks');
     return n;
   };
@@ -3122,7 +3163,8 @@ function applyPlatform(key) {
         const see = clear(id), rgb = colOf(eKey(e)), sh = k === 1 ? shapeOf(id) : null;
         // Keine ganzen Würfel (wie die normale 3D-Ansicht): Spinnennetz als Bild in der Blockmitte, Pflanzen/Kerzen stehend, Carpet/Druckplatte flach
         if (sh) {
-          const t = TX && isoTex(isoTexName(id), g);
+          if (TX && sh.icon && isoIcon3d(g, id, P, X, Z, Y)) return;
+          const t = TX && isoTex(sh.slab ? texSide(id) : isoTexName(id), g), tTop = TX && sh.slab ? isoTex(texTop(id), g) || t : t;
           if (t && ISO_SPRITE.test(id)) {
             if (id === 'cobweb') { const [mx, my] = P(X + 0.5, Z + 0.5, Y + 0.5), w = tw * 0.95; g.drawImage(t.cv, mx - w / 2, my - w / 2, w, w); return; }
             const [fx, fy] = P(X + 0.5, Z + 0.5, Y), s2 = tw * (id === 'decorated_pot' ? 0.95 : /candle/.test(id) ? 0.38 : 0.85);
@@ -3130,15 +3172,15 @@ function applyPlatform(key) {
             g.drawImage(t.cv, fx - s2 / 2, fy - s2 * 0.92, s2, s2); return;
           }
           const h = sh.slab || (/pressure_plate$/.test(id) ? 1 / 16 : ISO_FLAT.test(id) ? 0.02 : 0.25), pat = t ? t.pat : null, vd = [vDown[0] * h, vDown[1] * h];
-          if (pat) { tq(P(X + 1, Z, Y + h), uZ, vd, pat, R); tq(P(X, Z + 1, Y + h), uX, vd, pat, L); tq(P(X, Z, Y + h), uX, uZ, pat, 1); }
+          if (pat) { tq(P(X + 1, Z, Y + h), uZ, vd, pat, R); tq(P(X, Z + 1, Y + h), uX, vd, pat, L); tq(P(X, Z, Y + h), uX, uZ, tTop ? tTop.pat : pat, 1); }
           else { quad([P(X + 1, Z, Y + h), P(X + 1, Z + 1, Y + h), P(X + 1, Z + 1, Y), P(X + 1, Z, Y)], shade(rgb, R)); quad([P(X, Z + 1, Y + h), P(X + 1, Z + 1, Y + h), P(X + 1, Z + 1, Y), P(X, Z + 1, Y)], shade(rgb, L)); quad([P(X, Z, Y + h), P(X + 1, Z, Y + h), P(X + 1, Z + 1, Y + h), P(X, Z + 1, Y + h)], shade(rgb, 1)); }
           return;
         }
         const sE = !occ.has(`${bx + k},${by},${bz}`), sS = !occ.has(`${bx},${by},${bz + k}`), sT = !occ.has(`${bx},${by + 1},${bz}`);
         if (see) g.globalAlpha = id === 'water' ? 0.7 : id === 'glass' ? 0.3 : 0.45;
         if (TX) {
-          const tn = id === 'water' ? 'water' : id === 'glass' ? 'glass#gen' : isoTexName(id) + (e.props && e.props.waterlogged === 'true' && /leaves/.test(id) ? '@w' : '');
-          const t = isoTex(tn, g), pat = t ? t.pat : `rgb(${rgb.join(',')})`, top = id === 'grass_block' ? (isoTex('grass_block#top', g) || {}).pat || pat : id === 'tnt' ? (isoTex('tnt#top', g) || {}).pat || pat : pat;
+          const wl = e.props && e.props.waterlogged === 'true' && /leaves/.test(id), tn = id === 'water' ? 'water' : id === 'glass' ? 'glass#gen' : wl ? isoTexName(id) + '@w' : texSide(id);
+          const t = isoTex(tn, g), pat = t ? t.pat : `rgb(${rgb.join(',')})`, tt = id === 'water' || id === 'glass' || wl ? tn : texTop(id, e.props && e.props.axis), top = tt !== tn ? (isoTex(tt, g) || {}).pat || pat : pat;
           if (sE) tq(P(X + 1, Z, Y + 1), uZ, vDown, pat, R); if (sS) tq(P(X, Z + 1, Y + 1), uX, vDown, pat, L); if (sT) tq(P(X, Z, Y + 1), uX, uZ, top, 1);
         } else {
           if (sE) quad([P(X + 1, Z, Y + 1), P(X + 1, Z + 1, Y + 1), P(X + 1, Z + 1, Y), P(X + 1, Z, Y)], shade(rgb, R));
@@ -3307,14 +3349,17 @@ function applyPlatform(key) {
       if (kk === 4) { if (glassOn && plat.water) tq(P(X, Z, y), uX, uZ, 0, 0, 1, 1, texOr('water', [40, 62, 140]), 0.85); tq(P(X, Z, y), uX, uZ, 0, 0, 1, 1, baseTop, ck); return true; } // Glas über dem Wasser
       const name = b ? b.nbt.replace('minecraft:', '') : '';
       if (kk === 0) { // Würfel bzw. Carpet (flach)
-        const tn = b ? isoTexName(name) + (b.args && b.args.waterlogged === 'true' ? '@w' : '') : tnm[p] ? isoTexName(tnm[p]) : '';
-        const pat = tn ? texOr(tn, col[p]) : `rgb(${col[p].join(',')})`, topPat = tn === 'grass_block' ? texOr('grass_block#top', col[p]) : tn === 'tnt' ? texOr('tnt#top', col[p]) : pat; // eigene Oberseite
+        const ax = b && b.args ? b.args.axis : undefined, wl = b && b.args && b.args.waterlogged === 'true' && /leaves/.test(name);
+        const tn = b ? (wl ? isoTexName(name) + '@w' : texSide(name)) : tnm[p] ? texSide(tnm[p]) : '';
+        const tt = b ? (wl ? tn : texTop(name, ax)) : tnm[p] ? texTop(tnm[p]) : '';
+        const pat = tn ? texOr(tn, col[p]) : `rgb(${col[p].join(',')})`, topPat = tt && tt !== tn ? (isoTex(tt, g) || {}).pat || pat : pat; // eigene Oberseite
         if (sE && sideTop > y) tq(P(X + 1, Z, sideTop), uZ, vDown, 0, 0, 1, sideTop - y, pat, R * ck);
         if (sS && sideTop > y) tq(P(X, Z + 1, sideTop), uX, vDown, 0, 0, 1, sideTop - y, pat, L * ck);
         tq(P(X, Z, sideTop), uX, uZ, 0, 0, 1, 1, topPat, ck); return true;
       }
       if (y > lw) { if (glassOn && plat.water) tq(P(X, Z, y), uX, uZ, 0, 0, 1, 1, texOr('water', [40, 62, 140]), 0.85); tq(P(X, Z, y), uX, uZ, 0, 0, 1, 1, baseTop, ck); } // Boden unter dem Modell
       if (!b) return false;
+      if (ISO_ICON3D.test(name) && isoIcon3d(g, name, P, X, Z, y)) return true;
       const t = isoTex(name, g);
       if (t && ISO_SPRITE.test(name)) { // aufrecht stehendes Bild, Fuss in der Feldmitte
         const [bx, by] = P(X + 0.5, Z + 0.5, y), s = tw * (name === 'decorated_pot' ? 0.95 : /candle/.test(name) ? 0.38 : 0.85); // Kerze im Spiel klein
