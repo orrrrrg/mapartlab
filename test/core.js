@@ -35,11 +35,11 @@ const MAPART = (() => {
 
   // ── Farbräume ──
   // "lab": wie bisher (DaMapArts "mapartcraft-default", D50)
+  const labLin = (v) => { v /= 255; return v <= 0.04045 ? v / 12 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const LAB_LIN = Float64Array.from({ length: 256 }, (_, i) => labLin(i)); // ganze Werte 0–255: Tabelle (gleiche Zahlen, schneller)
+  const labLinOf = (v) => ((v | 0) === v && v >= 0 && v < 256 ? LAB_LIN[v] : labLin(v));
   function rgb2lab(r, g, b) {
-    let r1 = r / 255, g1 = g / 255, b1 = b / 255;
-    r1 = r1 <= 0.04045 ? r1 / 12 : Math.pow((r1 + 0.055) / 1.055, 2.4);
-    g1 = g1 <= 0.04045 ? g1 / 12 : Math.pow((g1 + 0.055) / 1.055, 2.4);
-    b1 = b1 <= 0.04045 ? b1 / 12 : Math.pow((b1 + 0.055) / 1.055, 2.4);
+    const r1 = labLinOf(r), g1 = labLinOf(g), b1 = labLinOf(b);
     const x = (0.43605202 * r1 + 0.3850816 * g1 + 0.14308742 * b1) / 0.964221;
     const y = 0.22249159 * r1 + 0.71688604 * g1 + 0.060621485 * b1;
     const z = (0.013929122 * r1 + 0.097097 * g1 + 0.7141855 * b1) / 0.825211;
@@ -285,6 +285,25 @@ const MAPART = (() => {
   }
   const ORDERED_AMP = 64; // Musteramplitude bei 100 % Stärke
 
+  // Schneller Farbspeicher (24-Bit-Farbe → Zahl ≥ 0, sonst -1): offene Adressierung statt Map, wächst bei Bedarf
+  function IntMap() { this.bits = 12; this.keys = new Int32Array(1 << 12).fill(-1); this.vals = new Int32Array(1 << 12); this.n = 0; }
+  IntMap.prototype.get = function (k) {
+    const keys = this.keys, m = keys.length - 1;
+    for (let i = Math.imul(k, -1640531535) >>> (32 - this.bits); ; i = (i + 1) & m) { const kk = keys[i]; if (kk === k) return this.vals[i]; if (kk === -1) return -1; }
+  };
+  IntMap.prototype.set = function (k, v) {
+    if (++this.n * 2 > this.keys.length) { // verdoppeln
+      const ok = this.keys, ov = this.vals; this.bits++; this.keys = new Int32Array(1 << this.bits).fill(-1); this.vals = new Int32Array(1 << this.bits);
+      for (let i = 0; i < ok.length; i++) if (ok[i] !== -1) this.put(ok[i], ov[i]);
+    }
+    this.put(k, v);
+  };
+  IntMap.prototype.put = function (k, v) {
+    const keys = this.keys, m = keys.length - 1;
+    let i = Math.imul(k, -1640531535) >>> (32 - this.bits); while (keys[i] !== -1 && keys[i] !== k) i = (i + 1) & m;
+    keys[i] = k; this.vals[i] = v;
+  };
+
   const DEFAULTS = {
     dither: 'floyd', strength: 100, serpentine: false, edgeMask: false, edgeThreshold: 40,
     space: 'lab', lumWeight: 1, brightness: 100, contrast: 100, saturation: 100, red: 100, green: 100, blue: 100, maxColours: 0,
@@ -322,7 +341,7 @@ const MAPART = (() => {
         const rgb = (TONES[b.cs] || [b.rgb, b.rgb, b.rgb])[tone];
         list.push({ i, tone, rgb, c: space.conv(...rgb) });
       });
-      return { list, cache: new Map() };
+      return { list, cache: new IntMap() };
     });
     if (tech.tones) { // Staircase: jeder Block in allen erlaubten Tönen, keine Lücken; Wasser immer hell
       const list = [];
@@ -333,7 +352,7 @@ const MAPART = (() => {
           list.push({ i, tone, rgb, c: space.conv(...rgb) });
         }
       });
-      const pal = { list, cache: new Map() };
+      const pal = { list, cache: new IntMap() };
       pals[0] = pals[1] = pal;
       isMud.fill(false);
     }
@@ -347,7 +366,7 @@ const MAPART = (() => {
         const rgb = (TONES[b.cs] || [b.rgb, b.rgb, b.rgb])[LIGHT];
         list.push({ i, tone: LIGHT, rgb, c: space.conv(...rgb) });
       });
-      return { list, cache: new Map() };
+      return { list, cache: new IntMap() };
     })() : tech.tones ? pals[0] : (() => { // erste Reihe: Mud normal (Noobline leer), Blöcke normal
       const list = [];
       blocks.forEach((b, i) => {
@@ -356,7 +375,7 @@ const MAPART = (() => {
         const rgb = (TONES[b.cs] || [b.rgb, b.rgb, b.rgb])[tone];
         list.push({ i, tone, rgb, c: space.conv(...rgb) });
       });
-      return { list, cache: new Map() };
+      return { list, cache: new IntMap() };
     })();
       return { pals, firstRowPal };
     };
@@ -368,17 +387,17 @@ const MAPART = (() => {
     // Zielfarbe läge als der gewählte Block – also ob er beim Anwählen Pixel bekäme (gleiche Töne/Regeln wie oben)
     const cand = o.gainCands ? blocks.map((b, i) => !!o.gainCands[i] && !usable[i] && !isPlat(b)) : null;
     const gp = cand && cand.some(Boolean) ? buildPals(cand) : null;
-    const gain = gp ? new Uint32Array(blocks.length) : null, gainSeen = gp ? new Int32Array(blocks.length).fill(-1) : null;
+    const gain = gp ? new Uint32Array(blocks.length) : null, gainLists = [];
     const gpOf = (pal) => (pal === firstRowPal ? gp.firstRowPal : pal === pals[1] ? gp.pals[1] : gp.pals[0]);
     function nearest(p, r, g, b) {
       const key = (r << 16) | (g << 8) | b;
-      let hit = p.cache.get(key);
-      if (hit !== undefined) return hit;
+      const hit = p.cache.get(key);
+      if (hit >= 0) return p.list[hit];
       const c = space.conv(r, g, b);
-      let best = p.list[0], bd = Infinity;
-      for (const e of p.list) { const d = space.dist(c, e.c, wL); if (d < bd) { bd = d; best = e; } }
+      let best = 0, bd = Infinity;
+      for (let j = 0; j < p.list.length; j++) { const d = space.dist(c, p.list[j].c, wL); if (d < bd) { bd = d; best = j; } }
       p.cache.set(key, best);
-      return best;
+      return p.list[best];
     }
 
     const n = width * height;
@@ -430,9 +449,16 @@ const MAPART = (() => {
           const thr = (BAYER8[yy % 8][x % 8] - 0.5) / 64;
           c = pr.t * Math.min(1, strength) > thr ? pr.b : pr.a;
         } else c = nearest(pal, clamp(r), clamp(g), clamp(b));
-        if (gain) {
-          const tc = space.conv(clamp(r), clamp(g), clamp(b)), bd = space.dist(tc, c.c, wL);
-          for (const e of gpOf(pal).list) if (gainSeen[e.i] !== p && space.dist(tc, e.c, wL) < bd) { gainSeen[e.i] = p; gain[e.i]++; }
+        if (gain) { // welche nicht gewählten Blöcke wären hier näher? Je Farbe nur einmal rechnen (gleiches Ergebnis, viel schneller)
+          const cr = clamp(r), cg = clamp(g), cb = clamp(b), key = (cr << 16) | (cg << 8) | cb, gpal = gpOf(pal);
+          const gc = c.gcache || (c.gcache = new IntMap()); // je gewähltem Eintrag (gehört zu genau einer Palette)
+          let h = gc.get(key), hits;
+          if (h < 0) {
+            const tc = space.conv(cr, cg, cb), bd = space.dist(tc, c.c, wL); hits = [];
+            for (const e of gpal.list) if (space.dist(tc, e.c, wL) < bd && !hits.includes(e.i)) hits.push(e.i);
+            h = gainLists.length; gainLists.push(hits); gc.set(key, h);
+          } else hits = gainLists[h];
+          for (let j = 0; j < hits.length; j++) gain[hits[j]]++;
         }
         prevMud[x] = isMud[c.i] ? 1 : 0;
         indices[p] = c.i; tones[p] = c.tone;
@@ -585,20 +611,33 @@ const MAPART = (() => {
    * Ausnahme: gebündelte Sonderfarbe (≥ 50 % der Pixel mit gleichen Nachbarn, ΔE ≥ 15 zu allen anderen),
    * z. B. Redstone für eine rote Krawatte, bleibt.
    */
+  /**
+   * Kastenweichzeichnung (2R+1)², getrennt in Zeilen und Spalten, mit laufender Summe (gleiches Ergebnis wie Pixel
+   * für Pixel aufsummieren, nur viel schneller). src: RGB (stride 3) oder RGBA (stride 4) → Float32Array RGB.
+   */
+  function boxBlur(src, stride, w, h, R) {
+    const n = w * h, a = new Float32Array(n * 3), b = new Float32Array(n * 3);
+    for (let y = 0; y < h; y++) for (let k = 0; k < 3; k++) {
+      let s = 0, lo = 0, hi = -1; const row = y * w;
+      for (let x = 0; x < w; x++) {
+        const want = Math.min(w - 1, x + R); while (hi < want) { hi++; s += src[(row + hi) * stride + k]; }
+        const from = Math.max(0, x - R); while (lo < from) { s -= src[(row + lo) * stride + k]; lo++; }
+        a[(row + x) * 3 + k] = s / (hi - lo + 1);
+      }
+    }
+    for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
+      let s = 0, lo = 0, hi = -1;
+      for (let y = 0; y < h; y++) {
+        const want = Math.min(h - 1, y + R); while (hi < want) { hi++; s += a[(hi * w + x) * 3 + k]; }
+        const from = Math.max(0, y - R); while (lo < from) { s -= a[(lo * w + x) * 3 + k]; lo++; }
+        b[(y * w + x) * 3 + k] = s / (hi - lo + 1);
+      }
+    }
+    return b;
+  }
   // Abweichung mit 9×9-Weichzeichnung: ruhiger als 5×5, damit zufällige Dither-Umverteilung nicht als Unterschied zählt
   function smoothDev(ref, rgba, w, h) {
-    const R = 4, n = w * h;
-    const blur = (get) => {
-      const a = new Float32Array(n * 3), b = new Float32Array(n * 3);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
-        let s = 0, c = 0; for (let d = -R; d <= R; d++) { const X = x + d; if (X >= 0 && X < w) { s += get((y * w + X) * 3 + k); c++; } } a[(y * w + x) * 3 + k] = s / c;
-      }
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
-        let s = 0, c = 0; for (let d = -R; d <= R; d++) { const Y = y + d; if (Y >= 0 && Y < h) { s += a[(Y * w + x) * 3 + k]; c++; } } b[(y * w + x) * 3 + k] = s / c;
-      }
-      return b;
-    };
-    const A = blur((i) => ref[i]), B = blur((i) => rgba[Math.floor(i / 3) * 4 + (i % 3)]);
+    const A = boxBlur(ref, 3, w, h, 4), B = boxBlur(rgba, 4, w, h, 4);
     let e = 0; for (let i = 0; i < A.length; i++) e += Math.abs(A[i] - B[i]);
     return e / A.length;
   }
@@ -647,18 +686,8 @@ const MAPART = (() => {
   /** Abweichung (mittlerer Fehler nach 5×5-Weichzeichnung, so sieht das Auge Dithering) und Block-Wechsel in % */
   function metrics(ref, rgba, indices, w, h) {
     const n = w * h;
-    const blur = (get) => {
-      const a = new Float32Array(n * 3), b = new Float32Array(n * 3);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
-        let s = 0, c = 0; for (let d = -2; d <= 2; d++) { const X = x + d; if (X >= 0 && X < w) { s += get((y * w + X) * 3 + k); c++; } } a[(y * w + x) * 3 + k] = s / c;
-      }
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 3; k++) {
-        let s = 0, c = 0; for (let d = -2; d <= 2; d++) { const Y = y + d; if (Y >= 0 && Y < h) { s += a[(Y * w + x) * 3 + k]; c++; } } b[(y * w + x) * 3 + k] = s / c;
-      }
-      return b;
-    };
-    const A = blur((i) => ref[i]);
-    const B = blur((i) => rgba[Math.floor(i / 3) * 4 + (i % 3)]);
+    const A = boxBlur(ref, 3, w, h, 2);
+    const B = boxBlur(rgba, 4, w, h, 2);
     let e = 0; for (let i = 0; i < A.length; i++) e += Math.abs(A[i] - B[i]);
     let ch = 0, pairs = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -842,9 +871,9 @@ const MAPART = (() => {
    * Genaue Menge je nicht gewähltem Block: das Bild mit «Auswahl + dieser Block» wirklich rechnen und seine Pixel
    * zählen (wie MATERIAL: erste Reihe jeder Map doppelt). Läuft nach der eigentlichen Berechnung im Worker.
    */
-  function refineGain(src, sw, sh, w, h, blocks, enabled, opts, cands) {
+  function refineGain(src, sw, sh, w, h, blocks, enabled, opts, cands, pre) {
     const o = { ...DEFAULTS, ...opts };
-    const { f } = prepImage(src, sw, sh, w, h, o);
+    const f = pre || prepImage(src, sw, sh, w, h, o).f; // pre: schon vorbereitetes Bild (Worker rechnet Block für Block)
     const out = {};
     for (const c of cands) {
       const en = blocks.map((b, i) => !!enabled[i] || i === c);
@@ -882,20 +911,20 @@ const MAPART = (() => {
       useEnabled = blocks.map((b, i) => (b.full ? smartFull[i] : !!useEnabled[i]));
       onProgress && onProgress(0.5);
     }
-    const go = o.gain ? { ...o, gainCands: blocks.map((b, i) => !useEnabled[i]) } : o; // Gewinn der nicht gewählten Blöcke mitmessen
-    let q = quantizeFloat(f, w, h, blocks, useEnabled, o.smartFull ? o : go);
+    const withGain = (en) => (o.gain ? { ...o, gainCands: blocks.map((b, i) => !en[i]) } : o); // Gewinn der nicht gewählten Blöcke mitmessen
+    let q;
     // Smart räumt danach auf: seltene Blöcke (auch Piston-Clear) fliegen raus, wenn sie das Bild kaum verändern
+    // (die volle Grösse wird erst danach gerechnet – vorher wäre das Ergebnis ohnehin verworfen worden)
     if (o.smartFull) {
       useEnabled = pruneByImpact(f, w, h, blocks, useEnabled, o);
-      q = quantizeFloat(f, w, h, blocks, useEnabled, o);
+      q = quantizeFloat(f, w, h, blocks, useEnabled, withGain(useEnabled));
       // Was im fertigen Bild unter 25 Pixeln bleibt, lohnt das Sammeln nie
       const count = new Uint32Array(blocks.length);
       for (const i of q.indices) count[i]++;
       const tiny = blocks.map((b, i) => i).filter((i) => useEnabled[i] && count[i] > 0 && count[i] < 25 && !isPlat(blocks[i]));
-      if (tiny.length) { for (const i of tiny) useEnabled[i] = false; }
-      q = quantizeFloat(f, w, h, blocks, useEnabled, o.gain ? { ...o, gainCands: blocks.map((b, i) => !useEnabled[i]) } : o);
+      if (tiny.length) { for (const i of tiny) useEnabled[i] = false; q = quantizeFloat(f, w, h, blocks, useEnabled, withGain(useEnabled)); } // nur dann nochmals
       smartFull = useEnabled.slice();
-    }
+    } else q = quantizeFloat(f, w, h, blocks, useEnabled, withGain(useEnabled));
     const gain = q.gain ? Array.from(q.gain, (v) => v / (w * h)) : null; // Anteil am Bild, den der Block angewählt bekäme
     if (o.islands > 0) for (let pass = 0; pass < 3; pass++) { const r = removeIslands(q, w, h, blocks, o.islands, o); if (r === q) break; q = r; }
     const suggest = o.suggestFull ? suggestFull(f, w, h, blocks, o) : null;
@@ -1324,6 +1353,6 @@ const MAPART = (() => {
   }
 
   const retoneFlat = (indices, w, h, blocks) => retone(indices, w, h, blocks, blocks.map(isPlat), blocks.map((b) => b.cs === WATER_CS && !isPlat(b)));
-  return { MC_VERSION, DATA_VERSION, SUPPORT_BLOCK, TILE, NONE, TONES, DEFAULTS, TECH, isPlat, noobMode, columnHeights, tileToLitematic, tileToMapDat, colourise, processLarge, refineGain, retoneFlat, quantize, quantizeFloat, processImage, metrics, buildTileBlocks, tileToNBT, exportSplitZip };
+  return { MC_VERSION, DATA_VERSION, SUPPORT_BLOCK, TILE, NONE, TONES, DEFAULTS, TECH, isPlat, noobMode, columnHeights, tileToLitematic, tileToMapDat, colourise, processLarge, refineGain, prepFloat: (src, sw, sh, w, h, opts) => prepImage(src, sw, sh, w, h, { ...DEFAULTS, ...opts }).f, retoneFlat, quantize, quantizeFloat, processImage, metrics, buildTileBlocks, tileToNBT, exportSplitZip };
 })();
 if (typeof module !== 'undefined') module.exports = MAPART;

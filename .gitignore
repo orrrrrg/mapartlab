@@ -1,0 +1,4 @@
+__pycache__/
+test/expected*.json
+test/*.zip
+.DS_Store
