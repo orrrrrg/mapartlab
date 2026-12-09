@@ -3293,7 +3293,7 @@ function applyPlatform(key) {
     };
     function isoDrawTex(p, X, Z, kk) {
       const y = bot[p], lw = low[p], b = bi[p] >= 0 ? BLOCKS[bi[p]] : null, ck = 1; /* Texturmodus: kein Schachmuster, die Textur zeigt die Felder */
-      const basePat = stairs ? (supName === 'glass#gen' && tw < 28 ? `rgb(${supRgb.join(',')})` /* Glas klein: sonst Flimmermuster */ : texOr(supName, supRgb)) : glassOn && tw < 28 ? `rgb(${platRgb.join(',')})` /* Glas klein: Rahmen ergäben ein Flimmermuster */ : texOr(platName, platRgb), baseTop = (stairs ? supName : platName) === 'grass_block' ? texOr('grass_block#top', stairs ? supRgb : platRgb) : basePat;
+      const basePat = stairs ? texOr(supName, supRgb) : texOr(platName, platRgb), /* Glas mit Textur wie alle Blöcke (nur ohne Texturen überall einfarbig) */ baseTop = (stairs ? supName : platName) === 'grass_block' ? texOr('grass_block#top', stairs ? supRgb : platRgb) : basePat;
       const sideTop = top[p], cover = (q) => q >= 0 && kind[q] >= 0 && top[q] >= sideTop && low[q] <= lw;
       const sE = !cover(at(X + 1, Z)), sS = !cover(at(X, Z + 1));
       const wl = glassOn && plat.water && y > lw ? 1 : 0; // Ozean unter dem Glas: unterster Block Wasser
