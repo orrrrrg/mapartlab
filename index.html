@@ -684,6 +684,25 @@
   @media (prefers-color-scheme: dark) { section, .stage { --mc-dark: #0d0d0c; --mc-light: #3d3b37; } }
   /* Werkzeuge und Zoom heben sich mit dickerem Rahmen ab */
   .seg.erase, .seg.zoom { border-width: 2px; border-color: #4a4742; }
+  /* ── Handy / schmal (nur hier, Desktop unverändert) ── */
+  @media (max-width: 860px) {
+    main > .pcol { display: contents; } /* Boxen direkt im Raster: eigene Reihenfolge */
+    main > .stage, main > .pcol > section { grid-area: auto; margin: 0; min-width: 0; }
+    main > .stage { order: 0; }
+    .rightcol > .sizesec { order: 1; }
+    .side > .presetsec { order: 2; }
+    .side > .techsec { order: 3; }
+    .side > .optsec:not(.presetsec):not(.techsec) { order: 4; } /* Image */
+    .side > .blocksec { order: 5; }
+    .rightcol > .accsec { order: 6; }
+    .rightcol > .matsec { order: 7; }
+    .rightcol > .dlsec { order: 8; }
+    /* Werkzeugleiste: Layer allein nach 2D/3D, darunter die Werkzeuge über die ganze Breite */
+    .seg.erase.layerseg { margin-left: 0; }
+    #toolSeg { margin-left: 0; width: 100%; }
+    #toolSeg > button { flex: 1; }
+    body.iso3don .layerseg #layer + .dd { opacity: .35; pointer-events: none; filter: grayscale(1); }
+  }
 </style>
 </head>
 <body>
@@ -865,7 +884,7 @@
           <select class="split" id="split" title="Show one map on its own (X.Z like the file names)" disabled><option value="all">All</option></select>
         </label>
         <button type="button" class="switch" id="dimMode" title="2D or 3D: 3D shows the map at an angle – with platform, support and noobline"></button>
-        <div class="seg erase" role="group" aria-label="Tools">
+        <div class="seg erase" id="toolSeg" role="group" aria-label="Tools">
           <select id="layer" aria-label="Layer" title="Layer you work on – 1 is the picture, 2–10 lie on top (higher covers lower)">
             <option value="1">Mapart</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
           </select>
@@ -2435,6 +2454,7 @@ function applyPlatform(key) {
     return '<!DOCTYPE html>\n' + root.outerHTML;
   })();
   const $ = (id) => document.getElementById(id);
+  const noHover = () => matchMedia('(max-width: 860px), (hover: none)').matches; // Handy/Touch: keine Vorschau beim Überfahren, erst beim Antippen
   // Zahnrad im Titel klappt die Einstellungen darunter auf und zu
   document.querySelectorAll('.gear[data-for]').forEach((g) => {
     const d = document.getElementById(g.dataset.for);
@@ -3456,7 +3476,7 @@ function applyPlatform(key) {
     btn.addEventListener('click', (e) => { e.stopPropagation(); if (ddOpen === api) close(false); else open(); });
     list.addEventListener('mouseover', (e) => {
       const o = e.target.closest('.ddopt'); if (!o || o.classList.contains('disabled')) return;
-      mark(items().indexOf(o)); preview(o.dataset.v);
+      mark(items().indexOf(o)); if (!noHover()) preview(o.dataset.v); // Handy: erst beim Antippen
     });
     list.addEventListener('click', (e) => { const o = e.target.closest('.ddopt'); if (hooks.click && hooks.click(e, o)) return; if (o && !o.classList.contains('disabled')) close(o.dataset.v); });
     btn.addEventListener('keydown', (e) => {
@@ -5337,6 +5357,7 @@ function applyPlatform(key) {
 
   // Überfahren: das Material schon vorab allein in der Vorschau zeigen
   $('mat').addEventListener('pointerover', (e) => {
+    if (noHover() || e.pointerType === 'touch') return; // Handy: nur Antippen wählt
     const btn = e.target.closest('.matrow');
     if (!btn) return; // Lücke zwischen den Zeilen: letzte Vorschau stehen lassen, nicht flackern
     if (btn.dataset.csp) { if (cspHover !== btn.dataset.csp) { cspHover = btn.dataset.csp; if (hoverIso !== null) { hoverIso = null; draw(); } isoQueue(40); } return; }
@@ -5382,6 +5403,16 @@ function applyPlatform(key) {
     try { xfShow(); } catch (e) { /* beim Start */ }
     if (tl === 'move') try { xfFit(); } catch (e) { /* beim Start */ }
   }
+  { // Handy: Layer-Auswahl als eigenes Feld nach 2D/3D, die Werkzeuge darunter
+    const mq = matchMedia('(max-width: 860px)'), seg = $('toolSeg'), lsel = $('layer');
+    const box = document.createElement('div'); box.className = 'seg erase layerseg'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Layer');
+    const place = () => {
+      const dd = lsel.nextElementSibling && lsel.nextElementSibling.classList.contains('dd') ? lsel.nextElementSibling : null;
+      if (mq.matches) { if (box.parentNode !== seg.parentNode) seg.before(box); box.append(lsel); if (dd) box.append(dd); }
+      else if (lsel.parentNode !== seg) { seg.prepend(lsel); if (dd) lsel.after(dd); box.remove(); }
+    };
+    place(); mq.addEventListener('change', place); setTimeout(place, 0); // Layer-Knopf (.dd) entsteht evtl. erst später
+  }
   document.querySelectorAll('.erase .tool').forEach((b) => { if (b.dataset.tool !== 'select') b.onclick = () => setTool(tool === b.dataset.tool ? null : b.dataset.tool); });
   // Select: Klick öffnet die Wahl Lasso / Magic Wand; ist ein Auswahlwerkzeug aktiv, schaltet der Klick es aus
   const selMenu = $('selMenu');
@@ -5393,7 +5424,7 @@ function applyPlatform(key) {
   // Auswahl vorhanden: grosser «× Deselect»-Knopf unter dem Auswahl-Werkzeug
   function showSelBar() {
     const bar = $('selBar'); bar.hidden = !selMask || !result; if (bar.hidden) return;
-    const r = $('lasso').getBoundingClientRect(), tb = document.querySelector('.seg.erase').getBoundingClientRect();
+    const r = $('lasso').getBoundingClientRect(), tb = $('toolSeg').getBoundingClientRect();
     let left = r.left; const to = $('toolOpts');
     if (!to.hidden) { const o = to.getBoundingClientRect(); if (left + bar.offsetWidth + 8 > o.left && left < o.right) left = o.left - bar.offsetWidth - 8; } // nicht über den Werkzeug-Optionen
     bar.style.left = `${Math.max(4, left)}px`; bar.style.top = `${tb.bottom + 6}px`;
@@ -5712,7 +5743,7 @@ function applyPlatform(key) {
     const tv = tool === 'wand' ? wandTol : fillTol; if (+$('tol').value !== tv) { $('tol').value = tv; $('tolRange').value = tv; $('tolRange').style.setProperty('--p', `${tv}%`); }
     $('optTol').title = tool === 'wand' ? 'Magic Wand tolerance: 0 = only the same block, higher = similar colours too' : 'Fill tolerance: 0 = only the same block, higher = similar colours too';
     box.hidden = false;
-    const r = $(btn).getBoundingClientRect(), bar = document.querySelector('.seg.erase').getBoundingClientRect();
+    const r = $(btn).getBoundingClientRect(), bar = $('toolSeg').getBoundingClientRect();
     box.style.left = `${Math.max(4, Math.min(window.innerWidth - box.offsetWidth - 4, r.left + r.width / 2 - box.offsetWidth / 2))}px`;
     box.style.top = `${bar.bottom + 6}px`;
     if (!paletteEl.hidden) placePalette();
@@ -5798,7 +5829,7 @@ function applyPlatform(key) {
     const el = $('histList'); el.hidden = !on; $('histBtn').setAttribute('aria-expanded', String(on));
     if (!on) return;
     renderHist();
-    const r = $('histBtn').getBoundingClientRect(), bar = document.querySelector('.seg.erase').getBoundingClientRect();
+    const r = $('histBtn').getBoundingClientRect(), bar = $('toolSeg').getBoundingClientRect();
     el.style.left = `${Math.max(4, Math.min(window.innerWidth - el.offsetWidth - 4, r.right - el.offsetWidth))}px`; el.style.top = `${bar.bottom + 6}px`;
   }
   $('histBtn').onclick = (e) => { e.stopPropagation(); showHist($('histList').hidden); };
