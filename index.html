@@ -3249,7 +3249,8 @@ function applyPlatform(key) {
         const p = Y * w + X;
         remember(st, p);
         if (m) m.set(p, idx); else edits.set(p, { pen: idx });
-        if (stairs) toneEdit.set(p, q.tones[s0]); else toneEdit.delete(p);
+        const key = m ? lk(layer, p) : p;
+        if (stairs) toneEdit.set(key, q.tones[s0]); else toneEdit.delete(key);
       }
       if (!st.length) { status('Nothing placed (outside the map or transparent).', true); return; }
       for (const [p] of st) result.indices[p] = pixValue(p);
@@ -4129,7 +4130,7 @@ function applyPlatform(key) {
     // Korrekturen (Radierer) gelten nur, solange die Grösse gleich bleibt
     const wiped = !result || result.w !== p.w || result.h !== p.h;
     if (wiped) clearEdits();
-    result = { indices: r.indices, tones: r.tones, rgba: r.rgba, w: p.w, h: p.h, mx: p.mx, mz: p.mz, base: r.indices.slice() };
+    result = { indices: r.indices, tones: r.tones, rgba: r.rgba, w: p.w, h: p.h, mx: p.mx, mz: p.mz, base: r.indices.slice(), baseTones: r.tones.slice() };
     if (restoring) { // Projektdatei: Korrekturen und Split-Ansicht übernehmen
       for (const [ed, ps] of restoring.edits || []) for (const q of ps) edits.set(q, ed);
       // Ebenen; ältere Projekte: front = 2, layer2 = 3, layer3 = 4, under = 0
@@ -4159,7 +4160,7 @@ function applyPlatform(key) {
       const mv = (q) => { const x = q % old.w, y = (q - x) / old.w; return x < w && y < h ? y * w + x : -1; };
       for (const [q, v] of old.edits) { const t = mv(q); if (t >= 0) edits.set(t, v); }
       for (const [k, list] of old.layers) for (const [q, v] of list) { const t = mv(q); if (t >= 0) LAYERS[k].set(t, v); }
-      for (const [q, v] of old.tone) { const t = mv(q); if (t >= 0) toneEdit.set(t, v); }
+      for (const [q, v] of old.tone) { const t = tkMove(q, mv); if (t >= 0) toneEdit.set(t, v); }
       layerNames = { ...old.names, ...layerNames }; ddRefresh.forEach((f) => f());
     }
     if ((wiped || picAddMark) && img && !history.length) { picAddMark = false; histPush({ picAdd: true, label: `Layer ${picPos} added · ${baseName}` }); undoState(); } // erstes Bild im Verlauf
@@ -4307,7 +4308,7 @@ function applyPlatform(key) {
       const mv = (p) => { const x = p % old.w, y = (p - x) / old.w; return x < w && y < h ? y * w + x : -1; };
       for (const [p, v] of old.edits) { const q = mv(p); if (q >= 0) edits.set(q, v); }
       for (const [k, list] of old.layers) for (const [p, v] of list) { const q = mv(p); if (q >= 0) LAYERS[k].set(q, v); }
-      for (const [p, v] of old.tone) { const q = mv(p); if (q >= 0) toneEdit.set(q, v); }
+      for (const [p, v] of old.tone) { const q = tkMove(p, mv); if (q >= 0) toneEdit.set(q, v); }
       layerNames = old.names; ddRefresh.forEach((f) => f());
       reapplyEdits(); materials(); draw(); showRows();
     }
@@ -5434,6 +5435,9 @@ function applyPlatform(key) {
   let history = [], future = [], tool = null, stroke = null, lastPt = null, rafPending = false;
   let penBlock = order[0], penTone = null;
   const toneEdit = new Map(); // Staircase: Position → fest gewählter Ton (Pen/Fill mit Abstufung)
+  // Töne je Ebene: Bild = Position, gezeichnete Ebene k = eigener Schlüssel – so ändert Malen auf einer Ebene nie die Töne einer anderen
+  const TK = 2 ** 26, lk = (k, p) => (k + 1) * TK + p, tkLayer = (key) => (key >= TK ? Math.floor(key / TK) - 1 : -1);
+  const tkMove = (key, mv) => { const k = tkLayer(key), t = mv(k < 0 ? key : key % TK); return t < 0 ? -1 : k < 0 ? t : lk(k, t); };
   const isMudB = BLOCKS.map((b) => !!b.platform);
   const isWaterB = { get length() { return BLOCKS.length; } }; // dynamisch: Wasser-Plattform zählt nicht als Wasserblock
   Object.defineProperty(isWaterB, 'at', { value: (i) => BLOCKS[i].cs === '10' && !BLOCKS[i].platform });
@@ -5582,7 +5586,9 @@ function applyPlatform(key) {
     }
     let tone;
     const tset = MAPART.TECH[tech.mode].tones;
-    if (tset && toneEdit.has(p) && tset.includes(toneEdit.get(p))) tone = toneEdit.get(p); // fest gemalter Ton
+    const tkey = tset ? toneKey(p) : -1;
+    if (tset && toneEdit.has(tkey) && tset.includes(toneEdit.get(tkey))) tone = toneEdit.get(tkey); // fest gemalter Ton (der Ebene, die hier zu sehen ist)
+    else if (tset && tkey === p && !edits.has(p) && result.baseTones && tset.includes(result.baseTones[p])) tone = result.baseTones[p]; // unverändertes Bild: Ton wie berechnet (mit Dithering)
     else if (tset) { // Staircase: Ton frei – der, der dem Originalbild an dieser Stelle am nächsten kommt
       const o = srcData.data, tl = isWaterB.at(i) ? [2] : tset; // Noobline none zählt wie eine verbaute Noobline
       let bd = Infinity;
@@ -5680,25 +5686,36 @@ function applyPlatform(key) {
     }
     return MAPART.NONE;
   };
-  const remember = (st, p) => st.push([p, edits.get(p), result.indices[p], DRAWN.map((k) => LAYERS[k].get(p)), toneEdit.get(p)]);
+  const toneKey = (p) => { // Ton-Schlüssel der Ebene, die pixValue(p) liefert
+    const pl = picLayer();
+    for (let k = 10; k >= 1; k--) {
+      if (layerOff.has(k)) continue;
+      if (LAYERS[k].has(p)) return lk(k, p);
+      if (k === pl && (bgValue(p) !== MAPART.NONE || k === 1)) return p;
+      if (k === 1 && transFill !== null) return lk(1, p);
+    }
+    return -1;
+  };
+  const tonesOf = (p) => [toneEdit.get(p), ...DRAWN.map((k) => toneEdit.get(lk(k, p)))];
+  const remember = (st, p) => st.push([p, edits.get(p), result.indices[p], DRAWN.map((k) => LAYERS[k].get(p)), tonesOf(p)]);
   const editCount = () => edits.size + DRAWN.reduce((a, k) => a + LAYERS[k].size, 0);
   function setPix(p) { result.indices[p] = pixValue(p); paintPixel(p); paintPixel(p + result.w); }
   function penAt(p, st) {
-    const tone = MAPART.TECH[tech.mode].tones ? penTone ?? 1 : null, sameTone /* Staircase ohne gewählten Ton: flach (normaler Ton) statt automatisch hell/dunkel */ = (toneEdit.get(p) ?? null) === tone;
-    const m = layer !== picLayer() ? LAYERS[layer] : null;
+    const m = layer !== picLayer() ? LAYERS[layer] : null, key = m ? lk(layer, p) : p;
+    const tone = MAPART.TECH[tech.mode].tones ? penTone ?? 1 : null, sameTone /* Staircase ohne gewählten Ton: flach (normaler Ton) statt automatisch hell/dunkel */ = (toneEdit.get(key) ?? null) === tone;
     if (m) { if (m.get(p) === penBlock && sameTone) return; remember(st, p); m.set(p, penBlock); }
     else { if (bgValue(p) === penBlock && edits.has(p) && sameTone) return; remember(st, p); edits.set(p, { pen: penBlock }); }
-    if (tone === null) toneEdit.delete(p); else toneEdit.set(p, tone);
+    if (tone === null) toneEdit.delete(key); else toneEdit.set(key, tone);
     setPix(p);
   }
   function eraseAt(p, st, ed) {
     const m = layer !== picLayer() ? LAYERS[layer] : null;
     if (m && layer === 1 && transFill !== null) { // Füllfarbe radieren: dort bleibt die Stelle leer
       if (m.get(p) === MAPART.NONE || (isolated.size && !isolated.has(pixValue(p)))) return;
-      remember(st, p); m.set(p, MAPART.NONE); toneEdit.delete(p);
+      remember(st, p); m.set(p, MAPART.NONE); toneEdit.delete(lk(layer, p));
     } else if (m) { // Gezeichnetes entfernen: darunter kommt die nächste Ebene wieder
       if (!m.has(p) || (isolated.size && !isolated.has(m.get(p)))) return;
-      remember(st, p); m.delete(p); toneEdit.delete(p);
+      remember(st, p); m.delete(p); toneEdit.delete(lk(layer, p));
     } else {
       const v = bgValue(p);
       if (ed.excl ? !isolated.has(v) : v === MAPART.NONE) return;
@@ -5916,14 +5933,15 @@ function applyPlatform(key) {
   // Undo-Knopf / ⌘Z gehen nur bis nach dem Laden des Bildes; ganz zurück (Start) nur im Verlauf
   const undoStop = () => history.length === 1 && !!history[0].picAdd;
   function undoState() { $('undo').disabled = !history.length || undoStop(); }
-  const cellNow = (p) => [p, edits.get(p), result.indices[p], DRAWN.map((k) => LAYERS[k].get(p)), toneEdit.get(p)];
+  const cellNow = (p) => [p, edits.get(p), result.indices[p], DRAWN.map((k) => LAYERS[k].get(p)), tonesOf(p)];
   function putCells(list, back) {
     const n = list.length;
     for (let i = 0; i < n; i++) {
       const [p, ed, idx, lay, tone] = list[back ? n - 1 - i : i];
       if (ed) edits.set(p, ed); else edits.delete(p);
       DRAWN.forEach((k, j) => { const v = lay[j]; if (v !== undefined) LAYERS[k].set(p, v); else LAYERS[k].delete(p); });
-      if (tone !== undefined) toneEdit.set(p, tone); else toneEdit.delete(p);
+      const ts = Array.isArray(tone) ? tone : [tone], keys = [p, ...DRAWN.map((k) => lk(k, p))];
+      keys.forEach((key, j) => { const t = ts[j]; if (t !== undefined) toneEdit.set(key, t); else toneEdit.delete(key); });
       result.indices[p] = idx; paintPixel(p); paintPixel(p + result.w);
     }
   }
@@ -6001,6 +6019,8 @@ function applyPlatform(key) {
     try { localStorage.setItem('mapart-layer-off', JSON.stringify([...layerOff])); } catch (e) { /* ignorieren */ }
     if (picPos === a) picPos = b; else if (picPos === b) picPos = a;
     const ga = ghosts[a]; ghosts[a] = ghosts[b]; ghosts[b] = ga;
+    const tm = []; for (const [key, v] of toneEdit) { const k = tkLayer(key); if (k === a || k === b) tm.push([key, v]); }
+    for (const [key] of tm) toneEdit.delete(key); for (const [key, v] of tm) toneEdit.set(lk(tkLayer(key) === a ? b : a, key % TK), v);
     if (quiet) return;
     refreshAllPixels();
   }
@@ -6088,7 +6108,7 @@ function applyPlatform(key) {
   function deletePicture(noHist) {
     if (!img || !result) return;
     const n = result.indices.length, title = layerTitle(picPos);
-    const snap = { img, imgSrc, baseName, fname: $('fname').value, base: result.base.slice(), tones: result.tones.slice(), rgba: result.rgba.slice(), srcData,
+    const snap = { img, imgSrc, baseName, fname: $('fname').value, base: result.base.slice(), baseTones: result.baseTones ? result.baseTones.slice() : null, tones: result.tones.slice(), rgba: result.rgba.slice(), srcData,
       edits: new Map(edits), tone: new Map(toneEdit), transFill, transMode, transMask, picPos, l1: new Map(LAYERS[1]), name: layerNames[picPos], acc: $('accInfo').innerHTML, smart: smartSize.checked };
     img = null; imgSrc = null; edits.clear(); transFill = null; transMode = null; transMask = null;
     if (picPos !== 1 && !LAYERS[1].size) picPos = 1;
@@ -6103,7 +6123,7 @@ function applyPlatform(key) {
   }
   function restorePicture(sn) {
     img = sn.img; imgSrc = sn.imgSrc; baseName = sn.baseName; $('fname').value = sn.fname;
-    result.base.set(sn.base); result.tones.set(sn.tones); result.rgba.set(sn.rgba); srcData = sn.srcData;
+    result.base.set(sn.base); if (sn.baseTones) result.baseTones = sn.baseTones; result.tones.set(sn.tones); result.rgba.set(sn.rgba); srcData = sn.srcData;
     edits.clear(); for (const [p, v] of sn.edits) edits.set(p, v); toneEdit.clear(); for (const [p, v] of sn.tone) toneEdit.set(p, v);
     transFill = sn.transFill; transMode = sn.transMode; transMask = sn.transMask; picPos = sn.picPos;
     LAYERS[1].clear(); for (const [p, v] of sn.l1) LAYERS[1].set(p, v); if (sn.name) layerNames[sn.picPos] = sn.name;
@@ -6127,6 +6147,7 @@ function applyPlatform(key) {
       const st = [];
       for (const p of [...LAYERS[k].keys()]) remember(st, p);
       if (k === 1) { for (const p of [...edits.keys()]) remember(st, p); edits.clear(); } // leere Karte: Gezeichnetes auf Ebene 1
+      for (const [p] of st) toneEdit.delete(lk(k, p));
       LAYERS[k].clear(); ghosts[k] = null; if (k > 1) delete layerNames[k];
       for (const [p] of st) setPix(p);
       if (st.length) { st.label = `${title} deleted`; histPush(st); undoState(); }
@@ -6202,7 +6223,8 @@ function applyPlatform(key) {
       if (selMask && !selMask[p]) continue;
       const v = pic ? bgValue(p) : LAYERS[L].get(p);
       if (v === undefined || (pic && v === MAPART.NONE)) continue;
-      src.push([p % W, Math.floor(p / W), v, toneEdit.has(p) ? toneEdit.get(p) : pic && stairs ? result.tones[p] : undefined]);
+      const key = pic ? p : lk(L, p);
+      src.push([p % W, Math.floor(p / W), v, toneEdit.has(key) ? toneEdit.get(key) : pic && stairs ? result.tones[p] : undefined]);
     }
     if (!selMask && ghosts[L]) for (const g of ghosts[L]) src.push(g);
     let ovf = false;
@@ -6228,7 +6250,7 @@ function applyPlatform(key) {
     const tgt = pic ? edits : LAYERS[L];
     tgt.clear(); for (const [p, v] of t.snapMap) tgt.set(p, v);
     toneEdit.clear(); for (const [p, v] of t.snapTone) toneEdit.set(p, v);
-    for (const p of t.vac) { if (pic) tgt.set(p, { pen: MAPART.NONE }); else tgt.delete(p); t.touched.add(p); }
+    for (const p of t.vac) { if (pic) tgt.set(p, { pen: MAPART.NONE }); else { tgt.delete(p); toneEdit.delete(lk(L, p)); } t.touched.add(p); }
     const out = [], nm = t.mask0 ? new Uint8Array(W * H) : null;
     for (let ty = 0; ty < rect.h; ty++) {
       const sy = Math.min(bh - 1, Math.floor(ty * bh / rect.h)), Y = rect.y + ty;
@@ -6238,7 +6260,8 @@ function applyPlatform(key) {
         if (X < 0 || Y < 0 || X >= W || Y >= H) { out.push([X, Y, v, tn]); continue; } // über den Rand: aufbewahren
         const q = Y * W + X;
         tgt.set(q, pic ? { pen: v } : v);
-        if (tn !== undefined) toneEdit.set(q, tn); else if (!pic) toneEdit.delete(q);
+        const key = pic ? q : lk(L, q);
+        if (tn !== undefined) toneEdit.set(key, tn); else if (!pic) toneEdit.delete(key);
         t.touched.add(q); if (nm) nm[q] = 1;
       }
     }
