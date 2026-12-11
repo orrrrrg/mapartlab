@@ -4395,7 +4395,7 @@ function applyPlatform(key) {
   isoTexImg.src = 'assets/textures.webp?v=0f8b1020';
   const isoTexCache = new Map();
   // Zusätzliche Flächen aus den Minecraft-Texturen (test/build_tex_extra.py): «#top» = eigene Oberseite, «#side» = Seite von Stufen/Treppen
-  const TEX_EXTRA = new Map(["acacia_log#side","acacia_log#top","acacia_slab#side","andesite_slab#side","bamboo_block#side","bamboo_block#top","bamboo_mosaic_slab#side","bamboo_slab#side","basalt#side","basalt#top","birch_log#side","birch_log#top","birch_slab#side","blackstone#side","blackstone#top","blackstone_slab#side","blackstone_slab#top","bone_block#side","bone_block#top","bookshelf#side","bookshelf#top","brick_slab#side","cherry_log#side","cherry_log#top","cherry_slab#side","chiseled_bookshelf#side","chiseled_bookshelf#top","cobbled_deepslate_slab#side","cobblestone_slab#side","crafting_table#side","crafting_table#top","crimson_nylium#side","crimson_nylium#top","crimson_slab#side","crimson_stem#side","crimson_stem#top","dark_oak_log#side","dark_oak_log#top","dark_oak_slab#side","dark_prismarine_slab#side","deepslate#side","deepslate#top","diorite_slab#side","dried_kelp_block#side","dried_kelp_block#top","end_stone_brick_slab#side","granite_slab#side","hay_block#side","hay_block#top","jukebox#side","jukebox#top","jungle_log#side","jungle_log#top","jungle_slab#side","mangrove_log#side","mangrove_log#top","mangrove_slab#side","melon#side","melon#top","mossy_cobblestone_slab#side","mud_brick_slab#side","mycelium#side","mycelium#top","nether_brick_slab#side","oak_log#side","oak_log#top","oak_slab#side","ochre_froglight#side","ochre_froglight#top","pale_oak_log#side","pale_oak_log#top","pale_oak_slab#side","pearlescent_froglight#side","pearlescent_froglight#top","podzol#side","podzol#top","prismarine_brick_slab#side","prismarine_slab#side","pumpkin#side","pumpkin#top","purpur_slab#side","quartz_block#side","quartz_block#top","quartz_slab#side","quartz_slab#top","red_nether_brick_slab#side","red_sandstone#side","red_sandstone#top","red_sandstone_slab#side","red_sandstone_slab#top","resin_brick_slab#side","sandstone#side","sandstone#top","sandstone_slab#side","sandstone_slab#top","sculk_catalyst#side","sculk_catalyst#top","sculk_shrieker#side","sculk_shrieker#top","smooth_stone_slab#side","smooth_stone_slab#top","spruce_log#side","spruce_log#top","spruce_slab#side","stone_brick_slab#side","stone_slab#side","stripped_cherry_log#side","stripped_cherry_log#top","stripped_crimson_stem#side","stripped_crimson_stem#top","stripped_warped_stem#side","stripped_warped_stem#top","target#side","target#top","tuff_slab#side","verdant_froglight#side","verdant_froglight#top","warped_nylium#side","warped_nylium#top","warped_slab#side","warped_stem#side","warped_stem#top","waxed_cut_copper_slab#side","waxed_exposed_cut_copper_slab#side","waxed_oxidized_cut_copper_slab#side","waxed_weathered_cut_copper_slab#side","chiseled_cinnabar","chiseled_sulfur","cinnabar","cinnabar_bricks","polished_cinnabar","polished_sulfur","poplar_log#side","poplar_log#top","poplar_planks","poplar_wood","potent_sulfur","stripped_poplar_log#side","stripped_poplar_log#top","stripped_poplar_wood","sulfur","sulfur_bricks"].map((k, i) => [k, i]));
+  const TEX_EXTRA = new Map(["acacia_log#side","acacia_log#top","acacia_slab#side","andesite_slab#side","bamboo_block#side","bamboo_block#top","bamboo_mosaic_slab#side","bamboo_slab#side","basalt#side","basalt#top","birch_log#side","birch_log#top","birch_slab#side","blackstone#side","blackstone#top","blackstone_slab#side","blackstone_slab#top","bone_block#side","bone_block#top","bookshelf#side","bookshelf#top","brick_slab#side","cherry_log#side","cherry_log#top","cherry_slab#side","chiseled_bookshelf#side","chiseled_bookshelf#top","cobbled_deepslate_slab#side","cobblestone_slab#side","crafting_table#side","crafting_table#top","crimson_nylium#side","crimson_nylium#top","crimson_slab#side","crimson_stem#side","crimson_stem#top","dark_oak_log#side","dark_oak_log#top","dark_oak_slab#side","dark_prismarine_slab#side","deepslate#side","deepslate#top","diorite_slab#side","dried_kelp_block#side","dried_kelp_block#top","end_stone_brick_slab#side","granite_slab#side","hay_block#side","hay_block#top","jukebox#side","jukebox#top","jungle_log#side","jungle_log#top","jungle_slab#side","mangrove_log#side","mangrove_log#top","mangrove_slab#side","melon#side","melon#top","mossy_cobblestone_slab#side","mud_brick_slab#side","mycelium#side","mycelium#top","nether_brick_slab#side","oak_log#side","oak_log#top","oak_slab#side","ochre_froglight#side","ochre_froglight#top","pale_oak_log#side","pale_oak_log#top","pale_oak_slab#side","pearlescent_froglight#side","pearlescent_froglight#top","podzol#side","podzol#top","prismarine_brick_slab#side","prismarine_slab#side","pumpkin#side","pumpkin#top","purpur_slab#side","quartz_block#side","quartz_block#top","quartz_slab#side","quartz_slab#top","red_nether_brick_slab#side","red_sandstone#side","red_sandstone#top","red_sandstone_slab#side","red_sandstone_slab#top","resin_brick_slab#side","sandstone#side","sandstone#top","sandstone_slab#side","sandstone_slab#top","sculk_catalyst#side","sculk_catalyst#top","sculk_shrieker#side","sculk_shrieker#top","smooth_stone_slab#side","smooth_stone_slab#top","spruce_log#side","spruce_log#top","spruce_slab#side","stone_brick_slab#side","stone_slab#side","stripped_cherry_log#side","stripped_cherry_log#top","stripped_crimson_stem#side","stripped_crimson_stem#top","stripped_warped_stem#side","stripped_warped_stem#top","target#side","target#top","tuff_slab#side","verdant_froglight#side","verdant_froglight#top","warped_nylium#side","warped_nylium#top","warped_slab#side","warped_stem#side","warped_stem#top","waxed_cut_copper_slab#side","waxed_exposed_cut_copper_slab#side","waxed_oxidized_cut_copper_slab#side","waxed_weathered_cut_copper_slab#side","acacia_leaves","birch_leaves","chiseled_cinnabar","chiseled_sulfur","cinnabar","cinnabar_bricks","dark_oak_leaves","jungle_leaves","leaf_litter","mangrove_leaves","oak_leaves","polished_cinnabar","polished_sulfur","poplar_log#side","poplar_log#top","poplar_planks","poplar_wood","potent_sulfur","spruce_leaves","stripped_poplar_log#side","stripped_poplar_log#top","stripped_poplar_wood","sulfur","sulfur_bricks"].map((k, i) => [k, i]));
   const isoIcons = new Image(); isoIcons.onload = () => isoQueue(10); isoIcons.src = 'assets/block-icons.webp?v=7159c2e9'; // Inventar-Icons (48 px, Würfel x 3–45, y 1–46)
   // 3D-Bild eines Modells in den Würfel des Felds legen (Bild: Inventar-Icon, sonst 3D-Icon aus textures.png mit Würfel x 2–30, y 0–31)
   function isoIcon3d(g, name, P, X, Z, Y) {
@@ -4408,7 +4408,7 @@ function applyPlatform(key) {
   }
   const isoTexX = new Image(); let isoTexXOk = false;
   isoTexX.onload = () => { isoTexXOk = true; for (const k of TEX_EXTRA.keys()) isoTexCache.delete(k); isoQueue(10); };
-  isoTexX.src = 'assets/textures-extra.webp?v=b7ef8f9f';
+  isoTexX.src = 'assets/textures-extra.webp?v=406e2e8c';
   const TNT_TOP = new Image(); TNT_TOP.onload = () => { isoTexCache.delete('tnt#top'); isoQueue(10); };
   TNT_TOP.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWOjo7qQxjbLxpWVlaRLRGxFScRER49pa71AAAAbklEQVR42iXMsQ3DMAwF0V9IrgkKUM8NHMjSAuYGAV3bVsL9Rwgc4rWHg3AA5QDaaMzkCbYfam4KqRdLjea79jOD2uqeRoLp22c7FMLD/b4Y1E6f/2ary1za04y9f55PkdvLi0Gdesklg1KAafgBYeAXnmoGTgcAAAAASUVORK5CYII='; // Minecraft-Textur tnt_top.png (16 × 16) © Mojang
   function isoTex(name, g) { // → { cv, pat } oder null
@@ -4444,9 +4444,12 @@ function applyPlatform(key) {
       }
       c2.putImageData(im, 0, 0); r = { cv, pat: g.createPattern(cv, 'repeat') }; isoTexCache.set(name, r); return r;
     }
-    if (TEX_EXTRA.has(name)) { // eigene Ober-/Seitenfläche
+    const xn = name.replace(/@w$/, '');
+    if (TEX_EXTRA.has(xn)) { // eigene Ober-/Seitenfläche, eingefärbtes Laub
       if (!isoTexXOk) return null;
-      const cv = document.createElement('canvas'); cv.width = cv.height = 32; cv.getContext('2d').drawImage(isoTexX, TEX_EXTRA.get(name) * 32, 0, 32, 32, 0, 0, 32, 32);
+      const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c2 = cv.getContext('2d');
+      if (/_leaves/.test(name)) { c2.fillStyle = name.endsWith('@w') ? '#24407e' : '#1f3a14'; c2.fillRect(0, 0, 32, 32); } // Laub hat Löcher: dunkler Grund (unter Wasser: blau)
+      c2.drawImage(isoTexX, TEX_EXTRA.get(xn) * 32, 0, 32, 32, 0, 0, 32, 32);
       r = { cv, pat: g.createPattern(cv, 'repeat') }; isoTexCache.set(name, r); return r;
     }
     if (rc && isoTexOk) {
@@ -4804,14 +4807,17 @@ function applyPlatform(key) {
     // Durchsichtig (Material überfahren): die anderen Blöcke zuerst deckend auf eine eigene Ebene, die dann als Ganzes
     // halb durchsichtig darunter kommt – so überlagern sich keine Kanten zu Gitterlinien
     const twoPass = mat.faint && mat.show.size > 0;
+    // Überfahren: beim gewählten Block nur der Block selbst deckend – seine Stützen/Plattform kommen mit dem Rest auf die durchsichtige Ebene
+    const hitSave = twoPass ? [] : null;
+    if (twoPass) for (let p = 0; p < kind.length; p++) if (kind[p] >= 0 && mat.show.has(bi[p])) { hitSave.push([p, kind[p], top[p], low[p]]); kind[p] = low[p] < bot[p] ? 4 : -1; top[p] = bot[p]; }
     for (const pass of twoPass ? [1, 2] : [0]) {
     if (pass === 1) { const off = document.createElement('canvas'); off.width = cw; off.height = ch; g = off.getContext('2d'); g.imageSmoothingEnabled = g0.imageSmoothingEnabled; }
-    if (pass === 2) { const off = g.canvas; g = g0; g.globalAlpha = 0.3; g.drawImage(off, 0, 0); g.globalAlpha = 1; }
+    if (pass === 2) { const off = g.canvas; g = g0; g.globalAlpha = 0.3; g.drawImage(off, 0, 0); g.globalAlpha = 1; for (const [p, k, t] of hitSave) { kind[p] = k; top[p] = t; low[p] = bot[p]; } }
     for (let s2 = 0; s2 <= W + H - 2; s2++) for (let X = Math.max(0, s2 - H + 1); X <= Math.min(W - 1, s2); X++) {
       const Z = s2 - X, p = at(X, Z), kk = kind[p]; if (kk < 0) continue;
       const [cx, cy] = P(X + 0.5, Z + 0.5, bot[p]); if (cx < -margin || cx > cw + margin || cy < -margin || cy > ch + margin) continue; // ausserhalb (Zoom)
       const hit = !mat.show.size || mat.show.has(bi[p]) || only && kk === 4 && (platSel || supSel);
-      if (pass === 0 ? !hit : pass === 1 ? hit : !hit) continue;
+      if (pass === 0 ? !hit : pass === 2 && !hit) continue; // Durchgang 1: alles andere + Stützen der gewählten
       if (TX && isoDrawTex(p, X, Z, kk)) continue;
       const rgb = col[p], y = bot[p], lw = low[p], base = stairs ? supRgb : platRgb;
       const sideTop = top[p];
@@ -4843,6 +4849,7 @@ function applyPlatform(key) {
       } else for (const [m, y0, h, f, own] of sh.boxes) box(X, Z, m, y + y0, h, own || rgb, p, f || 1);
     }
     }
+    if (hitSave) for (const [p, , , l] of hitSave) low[p] = l; // zurück
     g = g0; g.globalAlpha = 1;
     // Beschriftung oben (rechts vom Zurück-Pfeil)
     g.font = `${12 * dpr}px ${getComputedStyle(document.body).fontFamily}`; g.textBaseline = 'top';
@@ -5677,7 +5684,7 @@ function applyPlatform(key) {
   const editCount = () => edits.size + DRAWN.reduce((a, k) => a + LAYERS[k].size, 0);
   function setPix(p) { result.indices[p] = pixValue(p); paintPixel(p); paintPixel(p + result.w); }
   function penAt(p, st) {
-    const tone = MAPART.TECH[tech.mode].tones ? penTone : null, sameTone = (toneEdit.get(p) ?? null) === tone;
+    const tone = MAPART.TECH[tech.mode].tones ? penTone ?? 1 : null, sameTone /* Staircase ohne gewählten Ton: flach (normaler Ton) statt automatisch hell/dunkel */ = (toneEdit.get(p) ?? null) === tone;
     const m = layer !== picLayer() ? LAYERS[layer] : null;
     if (m) { if (m.get(p) === penBlock && sameTone) return; remember(st, p); m.set(p, penBlock); }
     else { if (bgValue(p) === penBlock && edits.has(p) && sameTone) return; remember(st, p); edits.set(p, { pen: penBlock }); }

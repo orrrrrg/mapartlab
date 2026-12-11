@@ -1,4 +1,4 @@
-# Builds assets/textures-extra.png (32 px cells): '#top' = own top face, '#side' = side of slabs/stairs and blocks with a distinct top (Minecraft 1.21.4 assets in /tmp/mca); newer blocks: flat faces taken from their 3D icons in textures.png
+# Builds assets/textures-extra.png (32 px cells): '#top' = own top face, '#side' = side of slabs/stairs and blocks with a distinct top (Minecraft 1.21.4 assets in /tmp/mca); newer blocks: flat faces from their 3D icons; leaves tinted like in the inventory
 from PIL import Image
 A='/tmp/mca/assets/minecraft'
 C=json.load(open('/home/claude/v3/new/test/colours.json')); cols=C['colours'] if 'colours' in C else C
@@ -83,6 +83,22 @@ for n in pos:
     if max(im.getpixel(p)[3] for p in [(0,0),(31,0),(0,31),(31,31)])>10 or im.getpixel((16,16))[3]<200: continue
     if re.search(r'_log$',n): flat[n+'#top']=unwarp(im,'top'); flat[n+'#side']=unwarp(im,'left')
     else: flat[n]=unwarp(im,'top')
+# Laub: Minecraft-Textur (grau) mit der Laubfarbe einfärben (wie im Inventar); Löcher bleiben durchsichtig
+TINT={'oak_leaves':0x48B518,'jungle_leaves':0x48B518,'acacia_leaves':0x48B518,'dark_oak_leaves':0x48B518,'spruce_leaves':0x619961,'birch_leaves':0x80A755,'mangrove_leaves':0x92C810}
+def tint(path,rgb,alpha=1.0):
+    im=Image.open(path).convert('RGBA'); r,g,b=(rgb>>16)&255,(rgb>>8)&255,rgb&255; o=Image.new('RGBA',im.size)
+    for y in range(im.height):
+        for x in range(im.width):
+            p=im.getpixel((x,y)); o.putpixel((x,y),(p[0]*r//255,p[1]*g//255,p[2]*b//255,int(p[3]*alpha)))
+    return o.resize((32,32),Image.NEAREST)
+for n,c in TINT.items(): flat[n]=tint(f'{A}/textures/block/{n}.png',c)
+# Leaf Litter (erst ab 1.21.5, nicht in den Texturen): Eichenlaub-Muster in trockenem Braun, nur die halbe Fläche bedeckt
+_ll=tint(f'{A}/textures/block/oak_leaves.png',0xA0703A)
+_m=Image.open(f'{A}/textures/block/acacia_leaves.png').convert('RGBA').resize((32,32),Image.NEAREST)
+for y in range(32):
+    for x in range(32):
+        if (x//4+y//4)%2 and _m.getpixel((x,y))[3]>0: _ll.putpixel((x,y),(0,0,0,0))
+flat['leaf_litter']=_ll
 print('flat', sorted(flat))
 allk=keys+sorted(flat)
 atlas=Image.new('RGBA',(32*len(allk),32),(0,0,0,0))
