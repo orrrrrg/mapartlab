@@ -2993,15 +2993,55 @@ function applyPlatform(key) {
     if (!img || !result) { load(f); return; } // noch kein Bild: wird das Bild des Projekts
     setLayer(k); placeOnLayer(f);
   };
-  const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
-  // Datei-Drops ausserhalb der Vorschau dürfen nicht zur Datei navigieren
-  window.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } });
-  window.addEventListener('drop', (e) => { if (hasFiles(e)) e.preventDefault(); });
+  // Bild hereinziehen: Dateien, aber auch Bilder aus einem anderen Browser-Tab (kommen als Link / HTML, nicht als Datei)
+  const dtTypes = (e) => Array.from(e.dataTransfer?.types || []);
+  const hasFiles = (e) => { const t = dtTypes(e); return t.includes('Files') || t.includes('text/uri-list') || t.includes('text/html'); };
+  const imgName = (u) => { try { const n = decodeURIComponent(new URL(u, location.href).pathname.split('/').pop() || ''); return n.replace(/\.[^.]+$/, '') || 'image'; } catch (e) { return 'image'; } };
+  const urlFail = () => status('This website does not let other pages use its image – copy the image and paste it here (Ctrl+V), or save it and drop the file.', true);
+  function loadUrl(u) { // Bild über seine Adresse holen; viele Seiten erlauben das nicht (CORS) – dann ein klarer Hinweis
+    if (!u) return;
+    const name = imgName(u);
+    const viaImg = () => {
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0);
+          c.toBlob((b) => (b ? load(new File([b], `${name}.png`, { type: 'image/png' })) : urlFail()), 'image/png');
+        } catch (e) { urlFail(); }
+      };
+      im.onerror = urlFail; im.src = u;
+    };
+    fetch(u).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => {
+      if (!/^image\//.test(b.type)) return viaImg();
+      load(new File([b], `${name}.${(b.type.split('/')[1] || 'png').replace('jpeg', 'jpg').replace(/\+.*/, '')}`, { type: b.type }));
+    }).catch(viaImg);
+  }
+  function dropImage(dt) { // Datei zuerst, sonst das Bild aus dem HTML (img src), sonst der Link
+    const f = Array.from(dt.files || []).find((x) => /^image\/|\.(mapart|json)$/i.test(x.type || x.name)) || dt.files[0];
+    if (f) return load(f);
+    const html = dt.getData('text/html'), m = html && html.match(/<img[^>]+src\s*=\s*["']([^"']+)["']/i);
+    const uri = (dt.getData('text/uri-list') || '').split(/\r?\n/).find((l) => l && !l.startsWith('#'));
+    const u = m ? m[1].replace(/&amp;/g, '&') : uri || dt.getData('text/plain');
+    if (u && /^(https?:|data:image\/|blob:)/i.test(u.trim())) loadUrl(u.trim());
+  }
+  const inField = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  // Bild hereinziehen geht überall auf der Seite, nicht nur in der Vorschau
+  window.addEventListener('dragover', (e) => { if (hasFiles(e) && !inField(e.target)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+  window.addEventListener('drop', (e) => { if (!hasFiles(e) || inField(e.target)) return; e.preventDefault(); depth = 0; drop.classList.remove('over'); dropImage(e.dataTransfer); });
+  // Einfügen (Ctrl+V / ⌘V): Bild aus der Zwischenablage, oder eine kopierte Bildadresse
+  document.addEventListener('paste', (e) => {
+    if (inField(document.activeElement) || !e.clipboardData) return;
+    const it = Array.from(e.clipboardData.items || []).find((x) => x.kind === 'file' && /^image\//.test(x.type));
+    if (it) { const b = it.getAsFile(); if (b) { e.preventDefault(); load(b.name && b.name !== 'image.png' ? b : new File([b], `pasted.${(b.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: b.type })); } return; }
+    const html = e.clipboardData.getData('text/html'), m = html && html.match(/<img[^>]+src\s*=\s*["']([^"']+)["']/i), t = (e.clipboardData.getData('text/plain') || '').trim();
+    const u = m ? m[1].replace(/&amp;/g, '&') : /^(https?:\/\/\S+\.(png|jpe?g|gif|webp|bmp|avif)(\?\S*)?|data:image\/\S+)$/i.test(t) ? t : '';
+    if (u) { e.preventDefault(); loadUrl(u); }
+  });
   let depth = 0;
   drop.addEventListener('dragenter', (e) => { if (hasFiles(e)) { depth++; drop.classList.add('over'); } });
   drop.addEventListener('dragleave', (e) => { if (hasFiles(e) && --depth <= 0) { depth = 0; drop.classList.remove('over'); } });
   drop.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; drop.classList.add('over'); });
-  drop.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); depth = 0; drop.classList.remove('over'); const f = e.dataTransfer.files[0]; f && load(f); });
+  drop.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); depth = 0; drop.classList.remove('over'); dropImage(e.dataTransfer); });
   let imgSrc = null; // Originaldatei (Blob) oder Data-URL des Bildes, für die Projektdatei
   let isPresetFile = () => false, importPresetFile = () => {};
   // Anleitung: Reiter oben, je Kategorie Bilder der Bedienelemente mit Nummern und kurzen Erklärungen
