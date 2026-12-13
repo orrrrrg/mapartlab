@@ -100,6 +100,7 @@ const MAPART = (() => {
     ciede2000: { conv: rgb2lab50, dist: ciede2000Sq },
     lab50: { conv: rgb2lab50, dist: (a, b, w) => w * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 }, // CIE76 D50 (wie MapartCraft «Better colour»)
     rgb: { conv: (r, g, b) => [r, g, b], dist: (a, b, w) => w * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 }, // euklidisch in RGB
+    rgbw: { conv: (r, g, b) => [r, g, b], dist: (a, b, w) => { const rm = (a[0] + b[0]) / 2, dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2]; return (2 + rm / 256) * dr * dr + 4 * w * dg * dg + (2 + (255 - rm) / 256) * db * db; } }, // RGB gewichtet («redmean»)
   };
 
   // ── Vorverarbeitung ──

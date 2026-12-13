@@ -31,6 +31,7 @@ MapartLab builds upon the work of these projects – thank you!
 ### What MapartLab adds
 
 - **Color Suppression** – build two flat layers that turn into one map with 3 shades per colour: CrubTech or your own 2-layer platform (gap, direction, water below the platform). The NBT files come from the built-in PNG-to-NBT generator, made from your edited picture right in the browser.
+- **Compare** – see presets, dithering methods, dithering strength, colour distances and brightness / contrast / saturation / gamma side by side, each with an accuracy value; click a picture to use it. The original picture can be shown next to them.
 - **Layers 0–10** – draw on separate layers, place a second picture on its own layer and move / scale it, hide or delete a layer without touching the picture.
 - **History list** – every step with tool, layer and block; jump back to any step, undone steps stay in grey and can be done again.
 - **Isometric 3D preview** with real block textures and shapes (carpets, plates, plants), platform, supports and noobline – for Color Suppression with both layers, the fillers and the glass floor.

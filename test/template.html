@@ -162,7 +162,7 @@
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
   .tools #trashBtn, .tools #helpBtn, .tools #setBtn { margin-left: -6px; }
   .tools #helpBtn { font-size: 12px; }
-  .tools #viewMode { margin-left: 12px; }
+  .tools #viewMode { margin-left: 12px; padding-right: 9px; min-width: 94px; } /* Platz für «Original» / «Mapart» */
   .erase .tool, .erase .upbtn { display: inline-flex; align-items: center; justify-content: center; padding: 5px 9px; }
   .erase .upbtn { border-right: 1px solid var(--line); color: var(--ink); }
   .erase .tool .ti { display: block; }
@@ -298,7 +298,72 @@
   .canvaswrap { overflow: auto; max-height: calc(100vh - 160px); display: flex; justify-content: safe center; background: repeating-conic-gradient(var(--bg) 0% 25%, transparent 0% 50%) 50% / 16px 16px; border-radius: 6px; min-height: max(280px, var(--fit-height, 0px)); align-items: safe center; }
   .canvaswrap { position: relative; }
   #cvz { position: absolute; pointer-events: none; } /* starker Zoom: nur der sichtbare Teil, scharf gezeichnet */
-  .gridchk { margin: 0 10px !important; } /* mehr Luft links und rechts von «Grid» */
+  .gridchk { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; margin: 0 2px 0 10px; }
+  .gridchk input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .gridchk:hover { color: var(--ink); }
+  .gridchk:has(input:checked) { color: var(--ink); } /* an: hell, aus: gedimmt */
+  .gridchk:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .cmpbtn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
+  .cmpbtn:hover { color: var(--ink); }
+  .cmpbtn[aria-pressed="true"] { color: var(--ink); }
+  /* Compare: Raster statt Vorschau, die rechte Spalte (Size, Material, Export) macht Platz */
+  main.cmpmode .rightcol { display: none; }
+  main.cmpmode #wrap, main.cmpmode #toolSeg, main.cmpmode #toolOpts, main.cmpmode .exp .zoom { display: none !important; }
+  .cmpview[hidden] { display: none; }
+  .cmpview { display: flex; flex-direction: column; gap: 8px; height: calc(100vh - 110px); min-height: 360px; }
+  @media (min-width: 861px) { main.cmpmode .stage { display: flex; flex-direction: column; height: var(--cmph, auto); } main.cmpmode .cmpview { flex: 1; height: auto; min-height: 0; } }
+  .cmpcats { position: relative; display: none; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: 4px; }
+  main.cmpmode .cmpcats { display: flex; }
+  main.cmpmode .gridchk, main.cmpmode .split-control, main.cmpmode #dimMode { display: none !important; } /* wirken im Compare nicht */ /* nur im Compare: oben in der Leiste, wo sonst Werkzeuge und Ebenen stehen */
+  .cmpcat { display: inline-flex; }
+  .cmpgap { width: 10px; }
+  .cmporig { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .cmpcat button { height: 26px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .cmpcatbtn { padding: 0 9px; }
+  .cmpcatbtn i { font-style: normal; color: var(--muted); margin-left: 6px; }
+  .cmpedit { width: 22px; padding: 0; margin-left: -1px; }
+  .cmpcat button:hover { color: var(--ink); }
+  .cmpcatbtn[aria-pressed="true"] { color: var(--ink); background: var(--panel); }
+  .cmpcat:has(.cmpcatbtn[aria-pressed="true"]) button { border-color: var(--muted); }
+  .cmppop[hidden] { display: none; }
+  .cmppop { position: absolute; top: 31px; z-index: 30; width: 230px; max-height: min(420px, 60vh); overflow: auto; padding: 6px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 8px 24px #0009; font-size: 12px; }
+  .cmppop .pophead { display: flex; gap: 10px; padding: 2px 4px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .cmppop .pophead button { border: 0; background: none; padding: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+  .cmppop .pophead button:hover { color: var(--ink); }
+  .cmppop label { display: flex; align-items: center; gap: 8px; padding: 4px; color: var(--ink); cursor: pointer; }
+  .cmppop label:hover { background: #ffffff0d; }
+  .cmppop input[type=radio] { accent-color: var(--accent); }
+  .cmppop .pophd { padding: 8px 4px 3px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .cmppop label small { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .cmpmeta { display: none; flex: 1 1 0; min-width: 150px; justify-content: flex-end; min-width: 0; align-items: center; gap: 10px; margin-left: 6px; font-size: 12px; color: var(--muted); }
+  main.cmpmode .cmpmeta { display: flex; }
+  main.cmpmode .stagebar .tools { min-width: 0; flex: 1 1 auto; } /* lange «Current»-Zeile kürzen statt die Leiste zu verbreitern */
+  .cmpsize { flex: none; display: flex; }
+  .cmpsize { gap: 4px; }
+  .cmpzoom { width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+  .cmpzoom:hover:not(:disabled) { border-color: var(--muted); }
+  .cmpzoom:disabled { opacity: .3; cursor: default; }
+  .cmpgrid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(var(--cmpcols, 4), minmax(0, 1fr)); align-content: start; gap: 10px; padding-right: 2px; }
+  .cmpcard { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--bg); cursor: pointer; min-width: 0; text-align: left; padding: 0; font: inherit; color: var(--ink); }
+  .cmpcard:hover, .cmpcard:focus-visible { border-color: var(--muted); outline: none; }
+  .cmpcard.cur, .cmpcard.cur:hover { border-color: var(--accent); }
+  .cmpcard.cur::after { content: ""; position: absolute; inset: -1px; border: 2px solid var(--accent); pointer-events: none; z-index: 2; } /* gewählt: grün umrandet */
+  .cmpcard.orig { cursor: default; }
+  .cmpcard.orig:hover { border-color: var(--line); }
+  .cmpcard .cmpimg { position: relative; width: 100%; aspect-ratio: var(--cmpar, 1); flex: none; background: repeating-conic-gradient(#0000 0 25%, #ffffff0d 0 50%) 0 0 / 16px 16px; }
+  .cmpcard canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .cmpcard .cmpwait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+  .cmpcard .cmptag { position: absolute; top: 6px; left: 6px; padding: 1px 5px; font-size: 12px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); }
+  .cmpcard .cmphov { position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px); display: flex; flex-direction: column; /* Name und Wert immer sichtbar */ align-items: flex-start; gap: 3px; font-size: 12px; color: var(--ink); white-space: nowrap; pointer-events: none; }
+  .cmpcard .cmphov > span { padding: 1px 5px; background: var(--bg); border: 1px solid var(--line); } /* je eine eigene Box, so wenig wie möglich verdeckt */
+  .cmpcard .cmpname { max-width: 100%; overflow: hidden; text-overflow: ellipsis; } /* Name, darunter Accuracy – bei jeder Kartengrösse gleich */
+  .cmpcard .cmpfid { order: -1; display: inline-flex; align-items: center; gap: 4px; color: var(--muted); } /* Accuracy über dem Namen */
+  .cmpcard .cmpfid:empty { display: none !important; }
+  .cmpempty { grid-column: 1 / -1; padding: 30px 10px; text-align: center; color: var(--muted); font-size: 12px; }
+  @media (min-width: 1200px) { main.cmpmode { grid-template-columns: 320px minmax(0, 1fr); grid-template-areas: "side stage"; } }
+  main.cmpmode .layerseg { display: none !important; }
+  @media (max-width: 860px) { #split + .dd { min-width: 56px; } } /* Handy: Raster-Knopf passt mit Split, 2D und Ebene in eine Reihe */
+  @media (max-width: 860px) { .cmpcats { gap: 5px; margin-left: 0; } .cmpcatbtn { padding: 0 6px; } .cmpcatbtn i { margin-left: 4px; } .cmpedit { width: 18px; } .cmpview { height: 75vh; } .cmpsize { display: none; } .cmpgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
   .canvaswrap.canback { cursor: pointer; }
   .canvaswrap.canback canvas { cursor: default; }
   .backbtn { position: absolute; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 2; }
@@ -844,6 +909,7 @@
               <option value="ciede2000">CIEDE2000</option>
             <option value="lab50">Lab D50</option>
             <option value="rgb">RGB (Euclidean)</option>
+            <option value="rgbw" title="RGB with weights that roughly follow the eye (redmean) – fast and often natural">RGB (weighted)</option>
             </select></label>
             <label class="optrow"><span>Lightness weight</span><input type="range" data-opt="lumWeight" min="0.5" max="3" step="0.1"><output></output></label>
           </div></details>
@@ -880,7 +946,20 @@
       <div class="tools">
         <button type="button" class="helpbtn icon" id="openBtn" title="Load a picture – or drop one on the preview (⌘O / Ctrl+O). Settings and drawn layers stay" aria-label="Load a picture"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M14 5.5H3.5V19.5H18.5V12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M19 1.5v7M15.5 5h7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.6" cy="10" r="1.4" fill="currentColor"/><path d="M6 17l2.6-4.3 1.4 2.3 2.6-4.8 3.6 6.8z" fill="currentColor"/></svg></button><button type="button" class="helpbtn icon" id="trashBtn" title="Delete the whole project (asks first)" aria-label="Delete project"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h17M9 6V3.5h6V6M5.5 6l1 14.5h11l1-14.5M10 10.5v6M14 10.5v6"/></svg></button><button type="button" class="helpbtn icon" id="setBtn" title="General settings (,)" aria-label="General settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" class="helpbtn icon" id="helpBtn" title="Quick guide (?)" aria-label="Quick guide" aria-haspopup="dialog">?</button>
         <button type="button" class="switch" id="viewMode" title="Switch between Mapart and Original (M)"></button>
-        <label class="check gridchk" title="Grid: map borders (G)"><input type="checkbox" id="grid"> Grid</label>
+        <button type="button" class="cmpbtn" id="cmpBtn" aria-pressed="false" aria-label="Compare" title="Compare: presets, dithering and colours side by side – click a result to use it"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4L20 20H4z" fill="currentColor"/></svg></button>
+        <div class="cmpcats" role="group" aria-label="What to compare">
+          <span class="cmpcat" data-cat="presets"><button type="button" class="cmpcatbtn" aria-pressed="false" title="Image presets and general presets">Presets</button><button type="button" class="cmpedit" aria-label="Choose which presets" title="Choose which ones">▾</button></span>
+          <span class="cmpgap"></span>
+          <span class="cmpcat" data-cat="dithering"><button type="button" class="cmpcatbtn" aria-pressed="false" title="Dithering methods">Dithering</button><button type="button" class="cmpedit" aria-label="Choose which dithering" title="Choose which ones">▾</button></span>
+          <span class="cmpcat" data-cat="strength"><button type="button" class="cmpcatbtn" aria-pressed="false" title="Dithering strength">Strength</button><button type="button" class="cmpedit" aria-label="Choose which strength" title="Choose which ones">▾</button></span>
+          <span class="cmpcat" data-cat="color"><button type="button" class="cmpcatbtn" aria-pressed="false" title="Colour distance">Colour</button></span>
+          <span class="cmpcat" data-cat="adjust"><button type="button" class="cmpcatbtn" aria-pressed="false" title="Brightness, contrast and saturation">Adjust</button></span>
+          <span class="cmpgap"></span>
+          <label class="cmporig" title="Show the original picture as the first card"><input type="checkbox" id="cmpOrig"> Original</label>
+          <div class="cmppop" id="cmpPop" hidden></div>
+        </div>
+        <div class="cmpmeta"><span class="cmpsize"><button type="button" class="cmpzoom" id="cmpZoomOut" aria-label="Smaller pictures" title="Smaller pictures">−</button><button type="button" class="cmpzoom" id="cmpZoomIn" aria-label="Larger pictures" title="Larger pictures">+</button></span></div>
+        <label class="gridchk" title="Grid: map borders (G)"><input type="checkbox" id="grid" aria-label="Grid"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 4h16v16H4zM12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></label>
         <label class="split-control">Split
           <select class="split" id="split" title="Show one map on its own (X.Z like the file names)" disabled><option value="all">All</option></select>
         </label>
@@ -943,6 +1022,9 @@
   <div class="hpage" id="helpPage"></div>
   <div class="hnav"><button type="button" id="helpPrev">← Back</button><span><span id="helpPos"></span><span class="hdisc small">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span></span><button type="button" id="helpNext">Next →</button></div>
 </div></div><div class="askbox" id="askBg" hidden role="dialog" aria-modal="true" aria-labelledby="bgTitle"><div class="askin bgask"><div class="asktitle" id="bgTitle">Transparent picture</div><div class="askname" id="bgName"></div><div class="bghint">Background colour – goes on Layer 1, the picture on Layer 2:</div><div class="bgswatches" id="bgSwatches"></div><button type="button" id="bgNone">No background – empty spots stay without blocks</button></div></div><div class="askbox" id="askClear" hidden role="dialog" aria-modal="true" aria-labelledby="clearTitle"><div class="askin"><div class="asktitle" id="clearTitle">Delete project</div><div class="bghint" id="clearHint">The picture, all edits and layers are removed and all settings go back to default (or to the chosen preset). This cannot be undone.</div><button type="button" id="clearYes">Delete</button><button type="button" class="askcancel" id="clearNo">Cancel</button></div></div><div class="askbox" id="askNew" hidden role="dialog" aria-modal="true" aria-labelledby="askTitle"><div class="askin"><div class="asktitle" id="askTitle">New image</div><div class="askname" id="askName"></div><button type="button" id="askLayer">Place on Layer 2</button><button type="button" id="askProject">Start a new project</button><button type="button" class="askcancel" id="askCancel">Cancel</button></div></div><button type="button" class="backbtn" id="back" hidden title="Back to all maps (or click beside the map)" aria-label="Back to full view">←</button></div>
+    <div class="cmpview" id="cmpView" hidden>
+      <div class="cmpgrid" id="cmpGrid"></div>
+    </div>
     <input type="file" id="layerFile" accept="image/*" hidden><input type="file" id="file" accept="image/*" hidden>
   </div>
   <div class="rightcol pcol">
@@ -2820,8 +2902,9 @@ function applyPlatform(key) {
   $('viewMode').onclick = () => setView(view === 'src' ? 'res' : 'src');
 
   function status(msg, err) { const s = $('status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+  var cmpHook; // Compare: Einstellungen geändert → Schritt neu rechnen (wird weiter unten gesetzt)
   var presetCheck, presetHold; // var ohne Startwert: wird weiter oben im Preset-Teil gesetzt, schedule() läuft auch vorher
-  function schedule(ms = 150) { clearTimeout(timer); timer = setTimeout(process, ms); if (!uiFrozen && !presetHold && presetCheck) presetCheck(); }
+  function schedule(ms = 150) { clearTimeout(timer); timer = setTimeout(process, ms); if (!uiFrozen && !presetHold && presetCheck) presetCheck(); if (cmpHook) cmpHook(); }
 
   // Split-Auswahl in Exportreihenfolge (z aussen, x innen); gültige Auswahl bleibt, sonst All
   const splitEl = $('split');
@@ -2962,6 +3045,350 @@ function applyPlatform(key) {
     runJob({ id: jobId, src: src.data, sw: c.width, sh: c.height, w, h, enabled: smartBlocks ? BLOCKS.map((b) => !b.full) : enabled.slice(), // Smart startet immer mit allen Piston-Clear-Blöcken
       opts: { ...procOpts, suggestFull: false /* Vorschläge werden nirgends mehr gebraucht: spart eine ganze Rechnung */ } });
   }
+
+  // ── COMPARE: Einstellungen nebeneinander, Schritt für Schritt (Build › Look › Colours › Fine-tune, oder My presets) ──
+  // Jede Karte wird klein in eigenen Workern berechnet; Fidelity wie DaMapArts: beide Bilder leicht weichgezeichnet, CIEDE2000, 100·e^(−ΔE/8).
+  function cmpFidelity(ref, out, w, h) {
+    const q = Math.ceil(Math.max(w, h) / 200); // schneller: grosse Karten erst verkleinert vergleichen (Mittelwert q×q)
+    if (q > 1) {
+      const W = Math.ceil(w / q), H = Math.ceil(h / q), shrink = (a) => {
+        const o = new Float32Array(W * H * 4);
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          let s0 = 0, s1 = 0, s2 = 0, s3 = 0, n = 0;
+          for (let yy = y * q; yy < Math.min(h, y * q + q); yy++) for (let xx = x * q; xx < Math.min(w, x * q + q); xx++) { const p = (yy * w + xx) * 4; s0 += a[p]; s1 += a[p + 1]; s2 += a[p + 2]; s3 += a[p + 3]; n++; }
+          const o4 = (y * W + x) * 4; o[o4] = s0 / n; o[o4 + 1] = s1 / n; o[o4 + 2] = s2 / n; o[o4 + 3] = s3 / n;
+        }
+        return o;
+      };
+      ref = shrink(ref); out = shrink(out); w = W; h = H;
+    }
+    const sg = 1.5 / q; // Weichzeichnen in Kartenpixeln gleich stark
+    const blur = (src) => { // Gauss (getrennt), nur RGB
+      const r = Math.max(1, Math.ceil(sg * 2.7)), k = [], n = w * h; let ks = 0;
+      for (let i = -r; i <= r; i++) { const v = Math.exp(-(i * i) / (2 * sg * sg)); k.push(v); ks += v; }
+      for (let i = 0; i < k.length; i++) k[i] /= ks;
+      const a = new Float32Array(n * 3), b = new Float32Array(n * 3);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let s0 = 0, s1 = 0, s2 = 0;
+        for (let i = -r; i <= r; i++) { const xx = Math.min(w - 1, Math.max(0, x + i)), q = (y * w + xx) * 4, kv = k[i + r]; s0 += src[q] * kv; s1 += src[q + 1] * kv; s2 += src[q + 2] * kv; }
+        const o = (y * w + x) * 3; a[o] = s0; a[o + 1] = s1; a[o + 2] = s2;
+      }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let s0 = 0, s1 = 0, s2 = 0;
+        for (let i = -r; i <= r; i++) { const yy = Math.min(h - 1, Math.max(0, y + i)), q = (yy * w + x) * 3, kv = k[i + r]; s0 += a[q] * kv; s1 += a[q + 1] * kv; s2 += a[q + 2] * kv; }
+        const o = (y * w + x) * 3; b[o] = s0; b[o + 1] = s1; b[o + 2] = s2;
+      }
+      return b;
+    };
+    const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const lf = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const lab = (R, G, B) => {
+      const r = lin(R), g = lin(G), bl = lin(B);
+      const fx = lf((0.4124564 * r + 0.3575761 * g + 0.1804375 * bl) / 0.95047), fy = lf(0.2126729 * r + 0.7151522 * g + 0.072175 * bl), fz = lf((0.0193339 * r + 0.119192 * g + 0.9503041 * bl) / 1.08883);
+      return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+    };
+    const D = Math.PI / 180;
+    const de2000 = (L1, a1, b1, L2, a2, b2) => {
+      const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cm7 = Math.pow((C1 + C2) / 2, 7), G = 0.5 * (1 - Math.sqrt(Cm7 / (Cm7 + 6103515625)));
+      const a1p = a1 * (1 + G), a2p = a2 * (1 + G), C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+      let h1 = Math.atan2(b1, a1p) / D; if (h1 < 0) h1 += 360; let h2 = Math.atan2(b2, a2p) / D; if (h2 < 0) h2 += 360;
+      const dL = L2 - L1, dC = C2p - C1p; let dh = 0;
+      if (C1p * C2p !== 0) { dh = h2 - h1; if (dh > 180) dh -= 360; else if (dh < -180) dh += 360; }
+      const dH = 2 * Math.sqrt(C1p * C2p) * Math.sin((dh / 2) * D), Lm = (L1 + L2) / 2, Cm = (C1p + C2p) / 2;
+      let hm = h1 + h2; if (C1p * C2p !== 0) { hm = Math.abs(h1 - h2) <= 180 ? (h1 + h2) / 2 : h1 + h2 < 360 ? (h1 + h2 + 360) / 2 : (h1 + h2 - 360) / 2; }
+      const T = 1 - 0.17 * Math.cos((hm - 30) * D) + 0.24 * Math.cos(2 * hm * D) + 0.32 * Math.cos((3 * hm + 6) * D) - 0.2 * Math.cos((4 * hm - 63) * D);
+      const Lm50 = (Lm - 50) * (Lm - 50), SL = 1 + (0.015 * Lm50) / Math.sqrt(20 + Lm50), SC = 1 + 0.045 * Cm, SH = 1 + 0.015 * Cm * T;
+      const Cm7p = Math.pow(Cm, 7), RT = -2 * Math.sqrt(Cm7p / (Cm7p + 6103515625)) * Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * D);
+      const x = dL / SL, y = dC / SC, z = dH / SH;
+      return Math.sqrt(x * x + y * y + z * z + RT * y * z);
+    };
+    const A = blur(ref), B = blur(out); let sum = 0, cnt = 0;
+    for (let p = 0; p < w * h; p++) {
+      if (ref[p * 4 + 3] < 128) continue; // durchsichtig: zählt nicht
+      const o = p * 3, x = lab(A[o], A[o + 1], A[o + 2]), y = lab(B[o], B[o + 1], B[o + 2]);
+      sum += de2000(x[0], x[1], x[2], y[0], y[1], y[2]); cnt++;
+    }
+    return cnt ? 100 * Math.exp(-(sum / cnt) / 8) : 0;
+  }
+  const cmp = { on: false, orig: 'off', cats: ['presets'], cols: 3, pick: {}, gen: 0, cards: [], queue: [], pool: [], idle: [], cache: new Map(), building: false, timer: 0, imgIds: new WeakMap(), imgSeq: 0, done: 0 };
+  const CMP_CATS = ['presets', 'dithering', 'strength', 'color', 'adjust'];
+  const ADJ = [['brightness', 'Brightness', 50, 150], ['contrast', 'Contrast', 50, 150], ['saturation', 'Saturation', 0, 200], ['gamma', 'Gamma', 50, 200]];
+  const CMP_SUGGEST = { dithering: ['none', 'floyd', 'atkinson', 'sierralite', 'jjn', 'stucki', 'bayer4', 'bluenoise', 'dizzy'], color: ['lab', 'oklab', 'ciede2000'], strength: ['25', '50', '75', '100', '125', '150'], adjust: ['brightness:-10', 'brightness:10', 'contrast:-10', 'contrast:10', 'saturation:-10', 'saturation:10'] };
+  try {
+    const st = JSON.parse(localStorage.getItem('mapart-compare8') || '{}');
+    if (Array.isArray(st.cats)) { const c = st.cats.filter((x) => CMP_CATS.includes(x)); if (c.length) cmp.cats = [c[0]]; }
+    if (st.pick && typeof st.pick === 'object') cmp.pick = st.pick;
+    if (st.cols >= 2 && st.cols <= 5) cmp.cols = st.cols;
+    if (['off', 'picture'].includes(st.orig)) cmp.orig = st.orig;
+  } catch (e) { /* ignorieren */ }
+  const cmpSave = () => { try { localStorage.setItem('mapart-compare8', JSON.stringify({ cats: cmp.cats, pick: cmp.pick, cols: cmp.cols, orig: cmp.orig })); } catch (e) { /* ignorieren */ } };
+  const cmpSel = (k) => document.querySelector(`select[data-opt="${k}"]`) || $(k);
+  const optText = (id, v) => { const o = [...cmpSel(id).options].find((x) => x.value === String(v)); return o ? o.textContent.trim() : String(v); };
+  const techText = (m) => (m === 'flat' ? 'Flat' : `Staircase ${optText('stairType', m)}`);
+  function cmpMakeWorker() {
+    const code = $('mapart-core').textContent + `
+      const cmpFidelity = ${cmpFidelity.toString()};
+      self.onmessage = (e) => {
+        const d = e.data;
+        try {
+          applyPlatform(d.opts.platform);
+          const r = MAPART.processImage(d.src, d.sw, d.sh, d.w, d.h, BLOCKS, d.enabled, d.opts);
+          self.postMessage({ id: d.id, gen: d.gen, part: 'img', rgba: r.rgba.slice() }); // Bild sofort zeigen
+          const fid = cmpFidelity(d.ref, r.rgba, d.w, d.h);
+          self.postMessage({ id: d.id, gen: d.gen, fid });
+        } catch (err) { self.postMessage({ id: d.id, gen: d.gen, error: String(err && err.message || err) }); }
+      };`;
+    const wk = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    wk.onmessage = (e) => { if (e.data.part !== 'img') cmpIdle(wk); cmpDone(e.data); };
+    wk.onerror = (e) => { e.preventDefault(); };
+    return wk;
+  }
+  function cmpEnsurePool() {
+    if (cmp.pool.length || cmp.noWorker) return;
+    const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
+    try { for (let i = 0; i < n; i++) { const wk = cmpMakeWorker(); cmp.pool.push(wk); cmp.idle.push(wk); } } catch (e) { cmp.noWorker = true; cmp.pool = []; cmp.idle = []; }
+  }
+  const cmpIdle = (wk) => { if (!cmp.idle.includes(wk)) cmp.idle.push(wk); cmpPump(); };
+  // Grundauftrag mit dem aktuellen Stand (Bild, Zuschnitt, Blöcke, Optionen) in Kartengrösse
+  function cmpBase() {
+    if (!img) return null;
+    const mx = sizeVal('mx'), mz = sizeVal('mz'), w = mx * TILE, h = mz * TILE;
+    const s = Math.min(1, Math.sqrt((384 * 384) / (w * h))) /* echte Kartengrösse, erst ab mehr als 4×4 Maps verkleinert */, tw = Math.max(8, Math.round(w * s)), th = Math.max(8, Math.round(h * s));
+    const iw = img.naturalWidth, ih = img.naturalHeight, tr = w / h;
+    let sw = iw / ih > tr ? ih * tr : iw, sh = iw / ih > tr ? ih : iw / tr;
+    sw /= opts.cropZoom / 100; sh /= opts.cropZoom / 100;
+    const sx = (iw - sw) / 2 * (1 + opts.cropX / 100), sy = (ih - sh) / 2 * (1 + opts.cropY / 100);
+    const px = opts.resize === 'pixel', sc = px && opts.autoScale ? pixelScale(img) : 1;
+    const c = document.createElement('canvas');
+    if (sc > 1) { c.width = Math.max(1, Math.round(sw / sc)); c.height = Math.max(1, Math.round(sh / sc)); }
+    else { c.width = Math.max(tw, Math.min(Math.round(sw), tw * 2)); c.height = Math.max(th, Math.min(Math.round(sh), th * 2)); /* Compare: 2× reicht, schneller */ }
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = !px; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    const src = ctx.getImageData(0, 0, c.width, c.height).data;
+    const rc = document.createElement('canvas'); rc.width = tw; rc.height = th; // Vergleichsbild: das echte Bild (ohne Anpassungen)
+    const rx = rc.getContext('2d', { willReadFrequently: true }); rx.imageSmoothingQuality = 'high'; rx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+    const ref = rx.getImageData(0, 0, tw, th).data;
+    if (!cmp.imgIds.has(img)) cmp.imgIds.set(img, ++cmp.imgSeq);
+    return { src, sw: c.width, sh: c.height, w: tw, h: th, ref, cut: [sx, sy, sw, sh], crop: `${cmp.imgIds.get(img)}|${Math.round(sx)}|${Math.round(sy)}|${Math.round(sw)}|${Math.round(sh)}`,
+      enabled: smartBlocks ? BLOCKS.map((b) => !b.full) : enabled.slice(),
+      opts: { ...Object.fromEntries(PROCESS_KEYS.map((k) => [k, opts[k]])), background: transBgRgb(), smartFull: smartBlocks, gain: false, suggestFull: false, tech: tech.mode, platform: tech.platform, noobline: noobKind() } };
+  }
+  // Zustand kurz wechseln (Preset-Vorschau), Auftrag holen, alles zurück – ohne dass ein aktives Preset verloren geht
+  function cmpWith(parts, fn) {
+    const snap = { st: capture(ALL_PARTS), sel: selSnap(), cspOn, supOn }, hold = presetHold;
+    cmp.building = true; presetHold = true;
+    try { applyParts(parts, true); return fn(); }
+    finally { applyParts(snap.st, true); selRestore(snap.sel); cspOn = snap.cspOn; supOn = snap.supOn; applyTech(); presetHold = hold; cmp.building = false; }
+  }
+  // Auswahl je Kategorie: Vorschlag, alle oder eigene Auswahl
+  function cmpItems(cat) {
+    if (cat === 'presets') return [
+      ...Object.entries(PRESETS).map(([k, p]) => ({ v: 'img:' + k, label: p.label, sub: 'Image preset' })),
+      ...userPresets.map((p) => ({ v: 'usr:' + p.name, label: p.name, sub: 'My preset' })),
+    ];
+    if (cat === 'strength') return ['25', '50', '75', '100', '125', '150'].map((v) => ({ v, label: `${v} %` }));
+    if (cat === 'adjust') return ADJ.flatMap(([k, n]) => (k === 'gamma' ? [-10, 10] : [-20, -10, 10, 20]).map((d) => ({ v: `${k}:${d}`, label: `${n} ${d > 0 ? '+' : '−'}${Math.abs(d)}` })));
+    return [...cmpSel(cat === 'color' ? 'space' : 'dither').options].map((o) => ({ v: o.value, label: o.textContent.trim() }));
+  }
+  const cmpDefault = (cat) => (cat === 'presets' ? cmpItems(cat).filter((x) => x.v.startsWith('img:')).map((x) => x.v) : CMP_SUGGEST[cat]); // Standard: alle Image-Presets
+  const CMP_ALL = ['color', 'adjust']; // hier immer alle Optionen, ohne Auswahlliste
+  const cmpChosen = (cat) => { const all = cmpItems(cat).map((x) => x.v); if (CMP_ALL.includes(cat)) return all; const p = cmp.pick[cat] || cmpDefault(cat); return all.filter((v) => p.includes(v)); };
+  // Karten: Presets für sich, Dithering und Color einzeln oder miteinander kombiniert
+  function cmpVariants(base) {
+    const out = [], o = base.opts, has = (c) => cmp.cats.includes(c);
+    const setOpt = (vals) => () => { Object.assign(opts, vals); showOpts(); saveOpts(); schedule(0); };
+    if (has('presets')) {
+      const imgCur = matchPreset();
+      for (const v of cmpChosen('presets')) {
+        if (v.startsWith('img:')) {
+          const k = v.slice(4), p = PRESETS[k]; if (!p) continue;
+          const vals = { ...Object.fromEntries(PROCESS_KEYS.map((q) => [q, BASE[q]])), ...p.values }, j = { ...base, opts: { ...base.opts } };
+          for (const q of PROCESS_KEYS) if (q in vals) j.opts[q] = vals[q];
+          out.push({ name: p.label, sub: 'Image preset', job: j, cur: k === imgCur, apply: () => { presetEl.value = k; presetEl.dispatchEvent(new Event('change')); } });
+        } else {
+          const name = v.slice(4), idx = userPresets.findIndex((p) => p.name === name); if (idx < 0) continue;
+          let job = null; try { job = cmpWith(userPresets[idx].parts, () => cmpBase()); } catch (e) { continue; }
+          if (!job) continue;
+          out.push({ name, sub: 'My preset', job, cur: name === activePreset, apply: () => { upEl.value = String(idx); upEl.dispatchEvent(new Event('change')); } });
+        }
+      }
+      return out;
+    }
+    const cat = cmp.cats[0];
+    if (cat === 'dithering') for (const d of cmpChosen(cat)) out.push({ name: optText('dither', d), job: { ...base, opts: { ...o, dither: d } }, cur: d === o.dither, apply: setOpt({ dither: d }) });
+    if (cat === 'color') for (const c of cmpChosen(cat)) out.push({ name: optText('space', c), job: { ...base, opts: { ...o, space: c } }, cur: c === o.space, apply: setOpt({ space: c }) });
+    if (cat === 'strength' && o.dither !== 'none') for (const v of cmpChosen(cat)) out.push({ name: `Strength ${v} %`, job: { ...base, opts: { ...o, strength: +v } }, cur: +v === +o.strength, apply: setOpt({ strength: +v }) });
+    if (cat === 'adjust') { // Stufen bleiben fest um den Stand beim Öffnen von Adjust – die gewählte Karte bleibt grün an ihrem Platz
+      if (!cmp.adjBase) cmp.adjBase = Object.fromEntries(ADJ.map(([k]) => [k, +opts[k]]));
+      const ab = cmp.adjBase, isCur = (vals) => ADJ.every(([k]) => +opts[k] === vals[k]);
+      out.push({ name: 'Unchanged', job: { ...base, opts: { ...o, ...ab } }, cur: isCur(ab), apply: setOpt({ ...ab }) });
+      for (const v of cmpChosen(cat)) {
+        const [k, d] = v.split(':'), a = ADJ.find((x) => x[0] === k); if (!a) continue;
+        const nv = Math.max(a[2], Math.min(a[3], ab[k] + +d)); if (nv === ab[k]) continue;
+        const vals = { ...ab, [k]: nv };
+        out.push({ name: `${a[1]} ${nv}% (${+d > 0 ? '+' : '−'}${Math.abs(d)})`, job: { ...base, opts: { ...o, ...vals } }, cur: isCur(vals), apply: setOpt(vals) });
+      }
+    }
+    return out;
+  }
+  const cmpKey = (j) => `${j.crop}|${j.w}x${j.h}|${JSON.stringify(j.opts)}|${j.enabled.map((v) => (v ? 1 : 0)).join('')}`;
+  function cmpHead() {
+    $('cmpOrig').checked = cmp.orig !== 'off';
+    document.querySelectorAll('.cmpcat[data-cat]').forEach((el) => {
+      const cat = el.dataset.cat, b = el.querySelector('.cmpcatbtn');
+      b.setAttribute('aria-pressed', String(cmp.cats.includes(cat)));
+    });
+  }
+  function cmpRun() {
+    clearTimeout(cmp.timer);
+    if (!cmp.on) return;
+    cmp.gen++; cmp.queue = []; cmp.done = 0;
+    cmpHead();
+    const grid = $('cmpGrid'); grid.innerHTML = '';
+    const msg = (t) => { cmp.cards = []; grid.innerHTML = `<div class="cmpempty">${t}</div>`; cmpProg(); };
+    const base = cmpBase();
+    if (!base) return msg('Load a picture first – then the results show up here.');
+    // Current immer dabei (gleich nach Original), Varianten mit derselben Einstellung nicht doppelt
+    const vars = cmp.cats.length ? cmpVariants(base) : [];
+    cmpOrigCard(base);
+    cmp.note = cmp.cats[0] === 'strength' && opts.dither === 'none';
+    cmp.cards = vars.map((v, i) => {
+      const el = document.createElement('button'); el.type = 'button'; el.className = 'cmpcard' + (v.cur ? ' cur' : '');
+      el.innerHTML = `<div class="cmpimg" style="--cmpar:${v.job.w} / ${v.job.h}"><canvas width="${v.job.w}" height="${v.job.h}"></canvas><div class="cmpwait">…</div><span class="cmphov"><span class="cmpname"></span><span class="cmpfid"></span></span></div>`;
+      el.querySelector('.cmpname').textContent = v.name;
+      el.setAttribute('aria-label', v.name); // kein Browser-Tooltip: das Schild unten im Bild zeigt es schon
+      el.onclick = () => cmpPick(i);
+      const card = { ...v, el, i, key: cmpKey(v.job), fid: null };
+      const hit = cmp.cache.get(card.key);
+      if (hit) cmpShow(card, hit); else cmp.queue.push(card);
+      return card;
+    });
+    if (cmp.note) { const n = document.createElement('div'); n.className = 'cmpempty'; n.textContent = 'No dithering chosen – strength has no effect. Pick a method under Dithering first.'; grid.appendChild(n); }
+    cmpOrder(); cmpProg(); cmpEnsurePool(); cmpPump();
+  }
+  function cmpPump() {
+    if (!cmp.on) return;
+    if (cmp.noWorker) { // ohne Worker: eine Karte nach der anderen im Hauptthread
+      if (cmp.mainBusy || !cmp.queue.length) return;
+      cmp.mainBusy = true;
+      setTimeout(() => {
+        cmp.mainBusy = false; const c = cmp.queue.shift(); if (!c) return; const j = c.job;
+        try { const r = MAPART.processImage(j.src, j.sw, j.sh, j.w, j.h, BLOCKS, j.enabled, j.opts); cmpDone({ id: c.i, gen: cmp.gen, rgba: r.rgba, fid: cmpFidelity(j.ref, r.rgba, j.w, j.h) }); }
+        catch (err) { cmpDone({ id: c.i, gen: cmp.gen, error: String(err.message || err) }); }
+        cmpPump();
+      }, 0);
+      return;
+    }
+    while (cmp.idle.length && cmp.queue.length) {
+      const wk = cmp.idle.shift(), c = cmp.queue.shift(), j = c.job;
+      wk.postMessage({ id: c.i, gen: cmp.gen, src: j.src, sw: j.sw, sh: j.sh, w: j.w, h: j.h, ref: j.ref, enabled: j.enabled, opts: j.opts });
+    }
+  }
+  function cmpDone(m) {
+    if (m.gen !== cmp.gen) return;
+    const c = cmp.cards[m.id]; if (!c) return;
+    if (m.part === 'img') { c.rgba = new Uint8ClampedArray(m.rgba); cmpDraw(c, c.rgba); return; } // Bild da, Accuracy folgt
+    const res = m.error ? { error: m.error } : { rgba: c.rgba || new Uint8ClampedArray(m.rgba), fid: m.fid };
+    if (!m.error) { cmp.cache.set(c.key, res); if (cmp.cache.size > 400) cmp.cache.delete(cmp.cache.keys().next().value); }
+    cmpShow(c, res); cmpOrder(); cmpProg();
+  }
+  function cmpDraw(c, rgba) { // Bild in die Karte
+    const w = c.el.querySelector('.cmpwait'); if (w) w.remove();
+    const cv = c.el.querySelector('canvas'), g = cv.getContext('2d'), id = g.createImageData(c.job.w, c.job.h);
+    id.data.set(rgba); g.putImageData(id, 0, 0); cmpSharp(c); c.drawn = true;
+  }
+  function cmpShow(c, res) {
+    cmp.done++;
+    const wait = c.el.querySelector('.cmpwait');
+    if (res.error) { wait.textContent = /No blocks/.test(res.error) ? 'No blocks' : 'Error'; c.fid = -1; c.el.querySelector('.cmpfid').textContent = '–'; return; }
+    if (!c.drawn) cmpDraw(c, res.rgba);
+    c.fid = res.fid; c.el.querySelector('.cmpfid').innerHTML = `<svg class="cmpacc" viewBox="0 0 24 24" width="12" height="12" aria-label="Accuracy"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2.2"/></svg>${res.fid.toFixed(2)} %`; c.el.setAttribute('aria-label', `${c.name}, ${res.fid.toFixed(2)} % accuracy`);
+  }
+  function cmpOrder() { // feste Reihenfolge der Kategorie; Original zuerst
+    const grid = $('cmpGrid'), all = [...(cmp.origEl ? [{ el: cmp.origEl }] : []), ...cmp.cards];
+    all.forEach((c, k) => { if (grid.children[k] !== c.el) grid.insertBefore(c.el, grid.children[k] || null); });
+  }
+  function cmpProg() { /* keine Anzeige mehr: die Karten zeigen «…», solange sie rechnen */ }
+
+  // Original: ganzes Bild (fein) oder Pixel in Kartengrösse, ohne Anpassungen
+  function cmpOrigCard(base) {
+    cmp.origEl = null;
+    if (cmp.orig === 'off') return;
+    const el = document.createElement('div'); el.className = 'cmpcard orig';
+    const pix = false, [sx, sy, sw, sh] = base.cut;
+    const k = pix ? 1 : Math.min(8, Math.max(1, 1024 / Math.max(base.w, base.h))), cw = Math.round(base.w * k), ch = Math.round(base.h * k);
+    el.innerHTML = `<div class="cmpimg" style="--cmpar:${base.w} / ${base.h}"><canvas width="${cw}" height="${ch}"></canvas><span class="cmptag">Original</span><span class="cmphov"><span class="cmpname">${pix ? 'Original · pixels (map size)' : 'Original picture'}</span></span></div>`;
+    const cv = el.querySelector('canvas'), g = cv.getContext('2d');
+    if (pix) { const id = g.createImageData(base.w, base.h); id.data.set(base.ref); g.putImageData(id, 0, 0); }
+    else { g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch); cv.style.imageRendering = 'auto'; }
+    cmp.origEl = el; $('cmpGrid').appendChild(el);
+  }
+  function cmpPick(i) { // übernehmen
+    const c = cmp.cards[i]; if (!c) return;
+    if (c.cur) return;
+    c.apply(); clearTimeout(cmp.timer); cmp.timer = setTimeout(cmpRun, 60); // gewählt: grün umrandet, man bleibt im Compare
+  }
+  const cmpStageH = () => { const st = document.querySelector('.stage'), m = document.querySelector('main'), was = m.classList.contains('cmpmode'); m.classList.remove('cmpmode'); $('cmpView').hidden = true; const h = st.getBoundingClientRect().height; if (was) { m.classList.add('cmpmode'); $('cmpView').hidden = false; } st.style.setProperty('--cmph', `${Math.round(h)}px`); }; // Höhe wie im normalen Modus
+  window.addEventListener('resize', () => { if (cmp.on) cmpStageH(); });
+  function cmpSet(on) {
+    if (on === cmp.on) return;
+    if (on) { cmpStageH(); cmp.adjBase = null; }
+    cmp.on = on;
+    document.querySelector('main').classList.toggle('cmpmode', on);
+    $('cmpView').hidden = !on; $('cmpBtn').setAttribute('aria-pressed', String(on)); if (!on) cmpPopClose();
+    if (on) cmpRun();
+    else { cmp.gen++; cmp.queue = []; clearTimeout(cmp.timer); requestAnimationFrame(() => { try { draw(); } catch (e) { /* ignorieren */ } }); }
+  }
+  $('cmpBtn').onclick = () => cmpSet(!cmp.on);
+  $('viewMode').addEventListener('click', (e) => { if (cmp.on) { e.stopImmediatePropagation(); cmpSet(false); } }, true); // im Compare: zurück zur Vorschau
+  // Kategorien: Presets für sich; Dithering und Color lassen sich zusammen wählen (jede Kombination eine Karte)
+  const cmpToggle = (cat) => { if (cat === 'adjust' && !cmp.cats.includes('adjust')) cmp.adjBase = null; cmp.cats = [cat]; cmpSave(); }; // immer genau eine Kategorie aktiv
+  document.querySelectorAll('.cmpcat[data-cat]').forEach((el) => {
+    const cat = el.dataset.cat, ed = el.querySelector('.cmpedit');
+    el.querySelector('.cmpcatbtn').onclick = () => { cmpToggle(cat); cmpPopClose(); cmpRun(); };
+    if (ed) ed.onclick = (e) => { e.stopPropagation(); if (cmp.popCat === cat) cmpPopClose(); else cmpPopOpen(cat, el); };
+  });
+  $('cmpOrig').onchange = () => { cmp.orig = $('cmpOrig').checked ? 'picture' : 'off'; cmpSave(); cmpPopClose(); cmpRun(); };
+  function cmpPopClose() { $('cmpPop').hidden = true; cmp.popCat = null; }
+  function cmpPopOpen(cat, anchor) {
+    const pop = $('cmpPop'), head = pop.parentElement;
+    cmp.popCat = cat;
+    const items = cmpItems(cat), chosen = new Set(cmpChosen(cat));
+    pop.innerHTML = `<div class="pophead">${cat === 'presets' ? '' : '<button type="button" data-set="suggest">Suggested</button>'}<button type="button" data-set="all">All</button><button type="button" data-set="none">None</button></div>`
+      + items.map((x, k) => {
+        const head = cat === 'presets' && (k === 0 || items[k - 1].v.slice(0, 4) !== x.v.slice(0, 4)) ? `<div class="pophd">${x.v.startsWith('img:') ? 'Image' : 'General presets'}</div>` : '';
+        return `${head}<label><input type="checkbox" value="${x.v.replace(/"/g, '&quot;')}"${chosen.has(x.v) ? ' checked' : ''}><span></span></label>`;
+      }).join('');
+    pop.querySelectorAll('label').forEach((l, k) => { l.querySelector('span').textContent = items[k].label; });
+    const commit = () => {
+      cmp.pick[cat] = [...pop.querySelectorAll('input:checked')].map((x) => x.value);
+      if (!cmp.cats.includes(cat)) cmpToggle(cat); // beim Bearbeiten wird die Kategorie gewählt
+      cmpSave(); cmpHead(); clearTimeout(cmp.timer); cmp.timer = setTimeout(cmpRun, 250);
+    };
+    pop.onchange = commit;
+    pop.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => {
+      const set = b.dataset.set, sug = new Set(cmpDefault(cat));
+      pop.querySelectorAll('input').forEach((x) => { x.checked = set === 'all' || (set === 'suggest' && sug.has(x.value)); });
+      commit();
+    }; });
+    pop.style.left = `${anchor.offsetLeft}px`; pop.style.top = `${anchor.offsetTop + anchor.offsetHeight + 4}px`;
+    pop.hidden = false;
+    const over = pop.getBoundingClientRect().right - (document.documentElement.clientWidth - 8); // nicht über den Rand hinaus
+    if (over > 0) pop.style.left = `${Math.max(-anchor.parentElement.getBoundingClientRect().left + 8, anchor.offsetLeft - over)}px`;
+  }
+  document.addEventListener('click', (e) => { if (cmp.popCat && !$('cmpPop').contains(e.target)) cmpPopClose(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cmp.popCat) cmpPopClose(); });
+  const cmpSharp = (c) => { const cv = c.el.querySelector('canvas'); if (cv) cv.style.imageRendering = cv.width > cv.clientWidth * (devicePixelRatio || 1) ? 'auto' : 'pixelated'; }; // verkleinert: weich statt Flimmern
+  const cmpSizeSet = () => { // − / +: 5 bis 2 Karten pro Reihe
+    $('cmpGrid').style.setProperty('--cmpcols', String(cmp.cols));
+    $('cmpZoomOut').disabled = cmp.cols >= 5; $('cmpZoomIn').disabled = cmp.cols <= 2;
+    requestAnimationFrame(() => cmp.cards.forEach(cmpSharp));
+  };
+  $('cmpZoomOut').onclick = () => { cmp.cols = Math.min(5, cmp.cols + 1); cmpSizeSet(); cmpSave(); };
+  $('cmpZoomIn').onclick = () => { cmp.cols = Math.max(2, cmp.cols - 1); cmpSizeSet(); cmpSave(); };
+  cmpSizeSet();
+  cmpHook = () => { if (cmp.on && !cmp.building) { clearTimeout(cmp.timer); cmp.timer = setTimeout(cmpRun, 350); } }; // Einstellungen geändert: Schritt neu rechnen
 
   // Knopf: «Deselect», solange etwas ausgewählt ist; sonst aktives Auswahlwerkzeug oder «Select»
   const SEL_ICONS = {"select": "<svg class=\"ti\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" stroke-dasharray=\"3.2 2.6\" stroke-linecap=\"butt\"/></svg>", "deselect": "<svg class=\"ti\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" stroke-dasharray=\"3.2 2.6\" stroke-linecap=\"butt\"/><path d=\"M9.5 9.5l5 5M14.5 9.5l-5 5\"/></svg>", "lasso": "<svg class=\"ti\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"13\" cy=\"9\" rx=\"8\" ry=\"5.5\" stroke-dasharray=\"3 2.4\" stroke-linecap=\"butt\"/><path d=\"M7.5 13.2c-1.6 1.3-1.6 3.1 0 3.9 1.3.6 1.4 2.2-.2 3.4\"/></svg>", "wand": "<svg class=\"ti\" viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20 14.5 9.5\"/><path d=\"M12.5 7.5l4 4\" stroke-width=\"2.6\"/><path d=\"M18 2.5v4M16 4.5h4M20.5 9v2.5M19.25 10.25h2.5M10 3v2M9 4h2\"/></svg>"};
