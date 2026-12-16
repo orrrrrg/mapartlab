@@ -157,7 +157,8 @@
   /* Listen: nicht angewählte Einträge lila wie in der Blockliste, der gewählte behält seine Farbe */
   .ddlist.platdd .ddopt:not([aria-selected="true"]) .name { color: #8c5a88; }
   .methodsec h2 { margin-bottom: 0; }
-  input[type=number] { width: 52px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+  input[type=number] { width: 52px; padding: 4px 6px; border-radius: 0; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+  input[type=number]:focus, input[type=text]:focus, input[type=search]:focus { outline: none; border-color: var(--ink); } /* einheitlich: eckig, hellgrauer Rand */
   .check { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 12px; }
   .block-count { margin-inline-start: .4em; letter-spacing: normal; font-variant-numeric: tabular-nums; }
   .blocks { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; max-height: 360px; overflow: auto; margin-top: 8px; }
@@ -348,7 +349,7 @@
   .topt span { color: var(--muted); }
   .topt input[type="number"] { width: 46px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; padding: 2px 4px; text-align: right; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
   .topt input[type="number"]::-webkit-inner-spin-button, .topt input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  .topt input[type="number"]:focus { outline: none; border-color: var(--muted); }
+  .topt input[type="number"]:focus { outline: none; border-color: var(--ink); }
   .topt input[type="range"] { width: 120px; accent-color: var(--muted); --rc: var(--muted); }
   .topt input::-webkit-slider-thumb { background: var(--muted) !important; }
   .topt input::-moz-range-thumb { background: var(--muted) !important; }
@@ -617,7 +618,7 @@
   .hnav button { background: var(--bg); border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 12px; padding: 5px 10px; cursor: pointer; }
   .helpbtn.icon { display: inline-flex; align-items: center; justify-content: center; }
   .helpbtn:disabled { opacity: .35; cursor: default; border-color: var(--line); color: var(--ink); }
-  .helpbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .helpbtn:hover { color: var(--accent); } /* wie Compare / Split: nur das Symbol färbt sich, kein Rahmen */
   .switch { display: inline-flex; align-items: center; gap: 5px; padding: 4px 4px 4px 3px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 12px; text-transform: none; letter-spacing: normal; cursor: pointer; white-space: nowrap; flex: none; }
   .switch .swicon { width: 30px; height: 16px; display: flex; align-items: center; gap: 4px; flex: none; color: var(--ink); } /* feste Breite: kein Springen */
   .switch .rail { width: 24px; height: 16px; border: 2px solid var(--muted); position: relative; background: #111; flex: none; }
@@ -695,11 +696,22 @@
   .dd .ddtxt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .blocksec h2 #blockPal + .dd::after { flex: none; } .blocksec h2 #blockPal + .dd .ddlbl { display: flex; flex: 1 1 auto; min-width: 0; overflow: hidden; }
   .filterrow { flex-wrap: wrap; row-gap: 8px; } /* Blockarten oben, darunter Filter und Sortierung (wie früher) */
   .filterrow .bmode { order: -2; margin-inline-start: 0; margin-inline-end: 0; }
+  /* Blocksuche: rechts neben den Blockarten, gleich breit wie die Palettenliste darüber */
+  .bsearch { order: -2; margin-inline-start: auto; margin-inline-end: 0; position: relative; display: flex; align-items: center; width: 148px; flex: none; } /* von der Palettenliste bis zum Zahnrad (120 + 2 + 26 px) */
+  .bsearch input { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; font-size: 12px; padding: 4px 22px 4px 6px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 0; outline: none; }
+  .bsearch input:focus { border-color: var(--ink); }
+  .bsearch input::-webkit-search-cancel-button { display: none; }
+  .bsearch svg { position: absolute; right: 5px; color: var(--muted); pointer-events: none; }
+  .blk.offcat { opacity: .35 !important; }
+  .dd.flash { animation: bmflash .5s steps(1, end) 1; }
+  .bmbox.flash { animation: bmflash .5s steps(1, end) 1; opacity: 1; position: relative; z-index: 1; }
+  @keyframes bmflash { 0% { outline: 2px solid #e04848; outline-offset: 0; } 100% { outline: none; } } /* einmal kurz roter Rand an, dann aus – ohne Ausblenden */
   .filterrow::before { content: ""; order: -1; flex-basis: 100%; height: 0; }
   .filterrow > select, .filterrow > select + .dd { order: 1; margin-inline-start: auto; }
   .blocksec h2 .gear { margin-inline-start: -2px; } /* Kästchen direkt neben dem Zahnrad */
   /* Zahnrad bei BLOCKS: Einstellungen ersetzen Filter und Liste, solange sie offen sind */
-  .blocksec:has(#blocksOpts[open]) #filterRow, .blocksec:has(#blocksOpts[open]) #blocks { display: none; }
+  .blocksec:has(#blocksOpts[open]) #blocks, .blocksec:has(#blocksOpts[open]) #filterRow > :not(.bsearch) { display: none; }
+  .blocksec:has(#blocksOpts[open]) > h2 { order: -2; } .blocksec:has(#blocksOpts[open]) #filterRow { order: -1; margin-top: 0; margin-bottom: 0; } .blocksec:has(#blocksOpts[open]) .bsearch { top: .3px; } /* Einstellungen offen: nur die Suche bleibt, über der Liste der Farben */
   #blocksOpts[open] { flex: 1; min-height: 0; overflow: auto; margin-top: 8px; }
   #blocksOpts .optbody { max-height: none; overflow: visible; margin-top: 0; }
   .cfghead, .cfgrow { display: grid; grid-template-columns: 14px minmax(0, 1fr) 14px minmax(0, 1fr); gap: 6px; align-items: center; font-size: 12px; }
@@ -711,6 +723,7 @@
   .cfgrow .dd { grid-column: auto !important; width: 62px !important; min-width: 0; overflow: hidden; padding: 2px 6px !important; } /* nur das Blockbild, Name steht in der Liste */
   .cfgrow .dd .ddlbl { overflow: hidden; text-overflow: ellipsis; }
   #colourCfg { display: grid; gap: 4px; }
+  #colourCfg .cfgrow[hidden] { display: none; }
   .cfgrow .single .dd { border-color: transparent !important; background: transparent !important; box-shadow: none !important; cursor: default; opacity: 1 !important; }
   .cfgrow .single .dd::after { content: none !important; }
   canvas.comparing { cursor: ew-resize; touch-action: none; }
@@ -729,6 +742,10 @@
   .isolbl { position: absolute; top: 6px; left: 6px; z-index: 5; display: grid; gap: 4px; justify-items: start; pointer-events: none; font-size: 12px; line-height: 1; } /* 3D-Beschriftung: bleibt stehen, wenn man die Ansicht verschiebt */
   .isolbl span { background: rgba(0,0,0,.45); color: #fff; padding: 4px 5px; white-space: nowrap; } .isolbl .hint { color: #ffd25a; }
   body:not(.iso3don) .isolbl { display: none; }
+  .isorot { position: absolute; top: 4px; right: 6px; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 6px 4px 4px; font: inherit; font-size: 12px; line-height: 1; background: rgba(0,0,0,.45); color: #fff; border: none; cursor: pointer; }
+  .isorot:hover, .isorot:focus-visible { color: var(--accent); outline: none; } /* wie die anderen Symbole: nur die Farbe ändert sich */
+  .isorot b { font-weight: normal; min-width: 1ch; text-align: center; }
+  body:not(.iso3don) .isorot { display: none; }
   #isoStage.zoomed { cursor: grab; }
   .canvaswrap.iso3d > #back { visibility: visible !important; z-index: 6; }
   .mats.nonum .lead { visibility: hidden; }
@@ -989,7 +1006,7 @@
           <div class="optfoot"><span></span><button type="button" id="blkreset" title="All blocks back to the default choice and selection">Reset</button></div>
         </div>
       </details>
-      <div class="filterrow" id="filterRow" role="group" aria-label="Filter"><span class="bmode" id="blockMode" role="group" aria-label="Block types"><button type="button" class="bmbox" id="bmCarpet" aria-pressed="true" title="Select carpets"></button><button type="button" class="bmbox" id="bmPiston" aria-pressed="true" title="Select piston clear (without carpets)"></button><button type="button" class="bmbox" id="bmFull" aria-pressed="true" title="Select full blocks"></button></span><button type="button" class="fbox" data-f="c" aria-pressed="false" title="Filter carpets">Carpet</button><button type="button" class="fbox" data-f="p" aria-pressed="false" title="Filter piston clear (without carpets)">Piston</button><button type="button" class="fbox" data-f="f" aria-pressed="false" title="Filter full blocks">Full</button><select class="split" id="blkSort" style="margin-left:auto" title="Sort: by colour, by rank or by amount (Items, Stacks, Dubs)" aria-label="Sort blocks"><option value="color">Color</option><option value="rank">Rank</option><option value="items">Items</option><option value="stacks">Stacks</option><option value="dubs">Dubs</option></select></div>
+      <div class="filterrow" id="filterRow" role="group" aria-label="Filter"><span class="bmode" id="blockMode" role="group" aria-label="Block types"><button type="button" class="bmbox" id="bmCarpet" aria-pressed="true" title="Select carpets"></button><button type="button" class="bmbox" id="bmPiston" aria-pressed="true" title="Select piston clear (without carpets)"></button><button type="button" class="bmbox" id="bmFull" aria-pressed="true" title="Select full blocks"></button></span><label class="bsearch" title="Search a block by name"><input type="search" id="blkSearch" aria-label="Search blocks" autocomplete="off" spellcheck="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.5 14.5L20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt"/></svg></label><button type="button" class="fbox" data-f="c" aria-pressed="false" title="Filter carpets">Carpet</button><button type="button" class="fbox" data-f="p" aria-pressed="false" title="Filter piston clear (without carpets)">Piston</button><button type="button" class="fbox" data-f="f" aria-pressed="false" title="Filter full blocks">Full</button><select class="split" id="blkSort" style="margin-left:auto" title="Sort: by colour, by rank or by amount (Items, Stacks, Dubs)" aria-label="Sort blocks"><option value="color">Color</option><option value="rank">Rank</option><option value="items">Items</option><option value="stacks">Stacks</option><option value="dubs">Dubs</option></select></div>
       
       <div class="blocks" id="blocks" role="group" aria-label="Blocks"></div>
     </section>
@@ -1044,7 +1061,7 @@
         <div class="status" id="status" role="status"></div>
       </div>
     </div>
-    <div class="canvaswrap" id="wrap"><button type="button" class="pick" id="empty" aria-label="Drop an image here or click to choose one">Drop image here</button><canvas id="cv" hidden></canvas><div class="isolbl" id="isoLbl" hidden aria-hidden="true"><span></span><span class="hint" hidden></span></div><canvas id="cvz" hidden aria-hidden="true"></canvas><canvas id="isoStage" hidden aria-label="3D preview"></canvas><div class="brushbox" id="brushbox" hidden></div><div class="xfbox" id="xfBox" hidden><span class="plh" data-h="nw"></span><span class="plh" data-h="ne"></span><span class="plh" data-h="sw"></span><span class="plh" data-h="se"></span><span class="plh mid" data-h="n"></span><span class="plh mid" data-h="s"></span><span class="plh mid" data-h="e"></span><span class="plh mid" data-h="w"></span></div><div class="loupe" id="loupe" hidden><div class="pz"></div><span></span></div><div class="placeov" id="placeOv" hidden><div class="placebox" id="placeBox"><img alt="" draggable="false"><span class="plh" data-h="nw"></span><span class="plh" data-h="ne"></span><span class="plh" data-h="sw"></span><span class="plh" data-h="se"></span></div></div><div class="placebar" id="placeBar" hidden><span class="plname"></span><span class="plsize"></span><button type="button" id="placeFit" title="Fit into the map">Fit</button><button type="button" id="placeCancel" title="Cancel (Esc)">Cancel</button><button type="button" id="placeOk" class="plok" title="Place the image here (Enter)">Place</button></div>
+    <div class="canvaswrap" id="wrap"><button type="button" class="pick" id="empty" aria-label="Drop an image here or click to choose one">Drop image here</button><canvas id="cv" hidden></canvas><div class="isolbl" id="isoLbl" hidden aria-hidden="true"><span></span><span class="hint" hidden></span></div><button type="button" class="isorot" id="isoRotBtn" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"></svg><b></b></button><canvas id="cvz" hidden aria-hidden="true"></canvas><canvas id="isoStage" hidden aria-label="3D preview"></canvas><div class="brushbox" id="brushbox" hidden></div><div class="xfbox" id="xfBox" hidden><span class="plh" data-h="nw"></span><span class="plh" data-h="ne"></span><span class="plh" data-h="sw"></span><span class="plh" data-h="se"></span><span class="plh mid" data-h="n"></span><span class="plh mid" data-h="s"></span><span class="plh mid" data-h="e"></span><span class="plh mid" data-h="w"></span></div><div class="loupe" id="loupe" hidden><div class="pz"></div><span></span></div><div class="placeov" id="placeOv" hidden><div class="placebox" id="placeBox"><img alt="" draggable="false"><span class="plh" data-h="nw"></span><span class="plh" data-h="ne"></span><span class="plh" data-h="sw"></span><span class="plh" data-h="se"></span></div></div><div class="placebar" id="placeBar" hidden><span class="plname"></span><span class="plsize"></span><button type="button" id="placeFit" title="Fit into the map">Fit</button><button type="button" id="placeCancel" title="Cancel (Esc)">Cancel</button><button type="button" id="placeOk" class="plok" title="Place the image here (Enter)">Place</button></div>
 <div class="helpov" id="pmOv" hidden role="dialog" aria-modal="true" aria-labelledby="pmTitle"><div class="helpcard pmcard">
   <div class="hhead"><h2 id="pmTitle">Add preset</h2><button type="button" class="helpx" id="pmX" aria-label="Close">×</button></div>
   <div class="pmbody">
@@ -3025,6 +3042,7 @@ function applyPlatform(key) {
     el.title = `${b.colour} · ${b.nbt}`;
     el.innerHTML = rowHTML(b);
     el.addEventListener('click', () => {
+      if (el.classList.contains('offcat')) { const bx = catAllowed(b) ? $({ c: 'bmCarpet', p: 'bmPiston', f: 'bmFull' }[blockCat(b)]) : $('techPreset').nextElementSibling || $('techPreset'); /* geht mit dieser TECH nicht (z. B. Pflanzen ohne Erde darunter): TECH-Preset blinkt, sonst das abgewählte Kästchen */ bx.classList.remove('flash'); void bx.offsetWidth; bx.classList.add('flash'); bx.addEventListener('animationend', () => bx.classList.remove('flash'), { once: true }); return; } // Art oben abgewählt: das Kästchen blinkt rot
       enabled[i] = !enabled[i]; manual[i] = enabled[i];
       el.setAttribute('aria-pressed', String(enabled[i]));
       // Kästchen oben folgen der Auswahl: an, sobald ein Block der Gruppe gewählt ist
@@ -3085,6 +3103,10 @@ function applyPlatform(key) {
     } else list = BLOCKS.map((b, i) => i).sort(byOrder);
     return { list, grp, used, slot, total, c };
   }
+  // Blocksuche (Name, Blockname, Farbe; Leerzeichen und _ egal)
+  let searchQ = '';
+  const normQ = (t) => String(t || '').toLowerCase().replace(/[\s_\-]+/g, '');
+  const searchText = (b) => normQ(`${blockId(b)} ${b.block || ''} ${b.colour || ''} ${b.nbt || ''}`);
   function showRows() {
     if (uiFrozen) { uiDirty = true; return; }
     // Die Reihenfolge bleibt fix, solange die Maus in der Blockliste ist (An-/Abwählen ohne Springen); die Rangnummern
@@ -3105,6 +3127,10 @@ function applyPlatform(key) {
     blockRows.forEach((el, i) => {
       const b = BLOCKS[i];
       // Filter: gedrückte Kästchen zeigen nur diese Gruppen (alle ihre Blöcke); keins gedrückt = alle Blöcke
+      const offc = !!searchQ && !b.platform && !(blockMode.includes(blockCat(b)) && catAllowed(b)); // Suche: Block, dessen Art oben abgewählt (oder gesperrt) ist – grau
+      el.classList.toggle('offcat', offc);
+      el.dataset.why = offc && !catAllowed(b) ? (SOIL_ONLY.has(b.id) ? 'Needs dirt-like ground (mud, moss, grass, dirt) under it – not possible with this TECH' : b.support ? 'Needs a block under it – not possible with this TECH' : 'Not possible with this TECH') : offc ? 'Its block type is not selected above' : '';
+      if (searchQ) { el.hidden = (b.platform && platUnusable()) || !searchText(b).includes(searchQ); el.style.order = rank.get(i); return; } // Suche: alle passenden Blöcke, ohne Filter
       el.hidden = (b.platform && platUnusable()) || !catAllowed(b) ? true : b.platform ? false : b.alt ? !((altOn(b, blockMode) || enabled[i]) && (!viewF || viewF.includes('f'))) /* gewählter Ersatzblock bleibt sichtbar (z. B. Preset Staircase) */ : viewF ? !viewF.includes(blockCat(b)) : false; // kein Filter gedrückt: alle Blöcke
       el.style.order = rank.get(i);
     });
@@ -3119,7 +3145,7 @@ function applyPlatform(key) {
         : g === 0 ? fmtAmount(rk.c[i], u) : g === 1 ? `~${fmtAmount(pot, u)}` : '';
       s.classList.toggle('pot', g === 1);
       el.classList.remove('rec');
-      el.title = `${b.colour} · ${b.nbt}${g === 1 ? `\nIf selected: about place ${rk.slot.get(i) + 1}` : ''}`;
+      el.title = `${b.colour} · ${b.nbt}${g === 1 ? `\nIf selected: about place ${rk.slot.get(i) + 1}` : ''}${el.dataset.why ? `\n${el.dataset.why}` : ''}`;
     });
     // Trennlinie nur zeigen, wenn darüber und darunter sichtbare Blöcke stehen
     let sep = $('blockSep');
@@ -3189,6 +3215,29 @@ function applyPlatform(key) {
     if (eff !== blockMode) setBlockMode(eff, false);
     else { showSelection(manual); showRows(); }
   }
+  // In den Block-Einstellungen sucht das Feld in der Liste der Farben: nur Farben mit passendem Block; ist der Block dort
+  // nicht gewählt, geht seine Liste auf (Block markiert)
+  let cfgDd = null;
+  function cfgSearch() {
+    const q = searchQ; let opened = null;
+    const rows = new Map();
+    for (const { sel, wrap } of cfgSelects) {
+      const row = wrap.parentElement, hit = q ? [...sel.options].findIndex((o) => !o.hidden && o.value !== 'none' && normQ(o.value).includes(q)) : -1;
+      rows.set(row, (rows.get(row) || false) || hit >= 0);
+      if (!opened && hit >= 0 && sel.selectedIndex !== hit && sel._dd && !sel.disabled) opened = { sel, hit };
+    }
+    for (const [row, ok] of rows) row.hidden = !!q && !ok;
+    if (cfgDd && (!opened || cfgDd !== opened.sel)) { if (ddOpen === cfgDd._dd) cfgDd._dd.close(false); cfgDd = null; }
+    if (opened) {
+      const dd = opened.sel._dd; if (ddOpen !== dd) dd.open(); cfgDd = opened.sel;
+      const want = opened.sel.options[opened.hit].value, k = dd.items().findIndex((el) => el.dataset.v === want);
+      if (k >= 0) { dd.mark(k); dd.items()[k].scrollIntoView({ block: 'nearest' }); }
+    }
+  }
+  const runSearch = () => { searchQ = normQ($('blkSearch').value); if ($('blocksOpts').open) cfgSearch(); else showRows(); };
+  $('blkSearch').addEventListener('input', runSearch);
+  $('blocksOpts').addEventListener('toggle', () => { if (!$('blocksOpts').open) { if (cfgDd && ddOpen === cfgDd._dd) cfgDd._dd.close(false); cfgDd = null; cfgList.querySelectorAll('.cfgrow').forEach((r) => { r.hidden = false; }); } runSearch(); });
+  $('blkSearch').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); $('blkSearch').value = ''; runSearch(); $('blkSearch').blur(); } });
   $('bmCarpet').addEventListener('click', () => toggleType('c'));
   $('bmPiston').addEventListener('click', () => toggleType('p'));
   $('bmFull').addEventListener('click', () => toggleType('f'));
@@ -3746,7 +3795,8 @@ function applyPlatform(key) {
       if (wasFrozen && uiDirty) { uiDirty = false; uiRefresh(); }
       previewed = null;
     }
-    const api = { close, list, btn };
+    const api = { close, list, btn, open, mark, items: () => items() };
+    sel._dd = api; // für die Blocksuche in den Block-Einstellungen
     btn.addEventListener('click', (e) => { e.stopPropagation(); if (ddOpen === api) close(false); else open(); });
     list.addEventListener('mouseover', (e) => {
       const o = e.target.closest('.ddopt'); if (!o || o.classList.contains('disabled')) return;
@@ -5376,9 +5426,19 @@ function applyPlatform(key) {
   // Export, Stützen nach «Under», von Norden gesehen (sonst verdeckt der Anstieg die Oberseiten). Noobline als Reihe im Norden.
   let isoTimer = 0, isoOn = false;
   function isoLabel(t, hint, left) { // Beschriftung als eigenes Element über der 3D-Ansicht (wandert beim Verschieben nicht mit)
-    const el = $('isoLbl'); el.hidden = false; el.style.left = `${left}px`;
-    el.children[0].textContent = t; el.children[1].textContent = hint || ''; el.children[1].hidden = !hint;
+    const el = $('isoLbl'); el.hidden = !t && !hint; el.style.left = `${left}px`; // ohne Text (Map steht schon oben bei Split): nichts anzeigen
+    el.children[0].textContent = t || ''; el.children[0].hidden = !t; el.children[1].textContent = hint || ''; el.children[1].hidden = !hint;
   }
+  // Drehung der 3D-Ansicht in 90°-Schritten: 0 = von Süden, 3 = Westen, 2 = Norden, 1 = Osten (null = automatisch wie bisher)
+  // Gleiche Texturen: es werden nur die Felder anders angeordnet (fast alle Mapart-Blöcke sind auf allen Seiten gleich)
+  let isoRot = null;
+  const ISO_DIR = ['south', 'east', 'north', 'west'];
+  const rotCell = (r, x, z, W, H) => (r === 0 ? [x, z] : r === 2 ? [W - 1 - x, H - 1 - z] : r === 1 ? [H - 1 - z, x] : [z, W - 1 - x]); // Feld → Bildschirmfeld
+  const rotPt = (r, x, z, W, H) => (r === 0 ? [x, z] : r === 2 ? [W - x, H - z] : r === 1 ? [H - z, x] : [z, W - x]); // Punkt → Bildschirm
+  const unrotPt = (r, x, z, W, H) => (r === 0 ? [x, z] : r === 2 ? [W - x, H - z] : r === 1 ? [z, H - x] : [W - z, x]); // Bildschirm → Punkt
+  const isoCompass = (a) => // Kompass: Ring und Nadel, die volle Hälfte zeigt nach Norden (a: Winkel von oben im Uhrzeigersinn)
+    `<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><g transform="rotate(${a + 45} 12 12)"><path d="M12 4.6L15.4 12H8.6Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.6 12H15.4L12 19.4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></g>`;
+  const isoRotBtnShow = (r) => { const b = $('isoRotBtn'); b.hidden = false; b.dataset.dir = ISO_DIR[r]; b.querySelector('svg').innerHTML = isoCompass([0, 90, 180, 270][r]); b.querySelector('b').textContent = ISO_DIR[r][0].toUpperCase(); /* Nadel zeigt nach Norden, daneben gross: von wo man schaut */ b.title = `Seen from ${ISO_DIR[r]} – click to turn the view 90°`; b.setAttribute('aria-label', b.title); };
   const isoView = { z: 1, x: 0, y: 0 }; // 3D-Zoom (1 = eingepasst) und Verschiebung in CSS-Pixeln
   function isoQueue(ms = 200) { if (!isoOn) return; clearTimeout(isoTimer); isoTimer = setTimeout(() => isoRender($('isoStage')), ms); }
   // Vereinfachte Modelle für Blöcke, die keine ganzen Würfel sind: Kästchen [Rand, Unterkante, Höhe, Farbfaktor] und/oder Kreuz (Pflanze)
@@ -5577,7 +5637,9 @@ function applyPlatform(key) {
     const k = Math.max(1, Math.ceil(Math.max(x1 - x0 + 1, z1 - z0 + 1) / 256)), W = Math.ceil((x1 - x0 + 1) / k), H = Math.ceil((z1 - z0 + 1) / k), range = y1 - y0 + 1, pad = 28 * dpr;
     const fit = Math.min((cw - 2 * pad) / ((W + H) / 2), (ch - 2 * pad - 24 * dpr) / ((W + H) / 4 + 0.6 * range / k));
     const tw = fit * isoView.z, hu = tw * 0.6 / k; // 0,6 × Feldbreite pro Block ≈ Würfelkante: echte Proportionen
-    const ox = (cw - (W + H) * tw / 2) / 2 + H * tw / 2 + isoView.x * dpr, oy = (ch + 24 * dpr - ((W + H) * tw / 4 + range * hu)) / 2 + range * hu + isoView.y * dpr;
+    const rot = isoRot === null ? 0 : isoRot, SH = rot & 1 ? W : H; // Drehung wie die normale 3D-Ansicht (automatisch: von Süden)
+    const ox = (cw - (W + H) * tw / 2) / 2 + SH * tw / 2 + isoView.x * dpr, oy = (ch + 24 * dpr - ((W + H) * tw / 4 + range * hu)) / 2 + range * hu + isoView.y * dpr;
+    const dE = [[k, 0], [0, -k], [-k, 0], [0, k]][rot], dS = [[0, k], [k, 0], [0, -k], [-k, 0]][rot]; // Weltrichtung der rechten / linken Seite
     const P = (x, z, y) => [ox + (x - z) * tw / 2, oy + (x + z) * tw / 4 - y * hu];
     // Übersicht (k > 1): je k × k Feld und Höhe ein Block (der häufigste) – gleichmässig vereinfacht, egal welche Grösse.
     // Nur jeden k-ten Block zu nehmen träfe bei gerader Schrittweite immer dieselbe Schicht des Schachbretts, bei ungerader beide (ungleich).
@@ -5603,7 +5665,8 @@ function applyPlatform(key) {
     // MATERIAL: angewählte Blöcke allein, beim Überfahren der Rest schwach (wie die normale 3D-Ansicht)
     const mat = isoState(), ids = [...mat.show].map((i) => BLOCKS[i] && bKey(BLOCKS[i])).filter(Boolean).concat([...cspIso], cspHover ? [cspHover] : []);
     const sel = ids.length ? new Set(ids) : null; mat.faint = (hoverIso !== null || cspHover !== null) && isolated.size === 0 && cspIso.size === 0;
-    list.sort((a, b) => (a[0] + a[2]) - (b[0] + b[2]) || a[1] - b[1]);
+    const sKey = (b) => { const q = rotCell(rot, (b[0] - x0) / k, (b[2] - z0) / k, W, H); return q[0] + q[1]; };
+    list.sort((a, b) => sKey(a) - sKey(b) || a[1] - b[1]);
     const margin = tw * 2;
     const drawAll = (g, keep) => {
       // verdeckte Seiten: nur durch Blöcke, die in diesem Durchgang auch gezeichnet werden (sonst fehlen bei der MATERIAL-Auswahl Flächen)
@@ -5616,7 +5679,7 @@ function applyPlatform(key) {
       g.lineWidth = Math.min(1, tw / 6); g.lineJoin = 'round'; g.imageSmoothingEnabled = false;
       // Glasboden: in die Zeichenreihenfolge nach Höhe eingereiht – erst alles darunter, dann der Boden, dann alles darauf
       const drawPlane = (px, pz, py) => {
-        const X = (px - x0) / k, Z = (pz - z0) / k, Y = py - y0 + 1, n = TILE / k;
+        const n = TILE / k, c0 = rotPt(rot, (px - x0) / k, (pz - z0) / k, W, H), c1 = rotPt(rot, (px - x0) / k + n, (pz - z0) / k + n, W, H), X = Math.min(c0[0], c1[0]), Z = Math.min(c0[1], c1[1]), Y = py - y0 + 1;
         // Glasboden sichtbar: helle Fläche, bei Texturen das Glasmuster (Rahmen je Block), sonst ein Rand
         g.globalAlpha = 0.3; quad([P(X, Z, Y), P(X + n, Z, Y), P(X + n, Z + n, Y), P(X, Z + n, Y)], 'rgb(205,232,240)'); g.globalAlpha = 1;
         // Glas mit Blockrahmen in jeder Zoomstufe: nah das Glasmuster, weiter weg ein vorgerechnetes Rasterbild in Bildschirmgrösse, geglättet (kein Flimmern)
@@ -5635,7 +5698,7 @@ function applyPlatform(key) {
             };
       const drawBlock = (bx, by, bz, e) => {
         const id = e.id; if (!keep(eKey(e))) return;
-        const X = (bx - x0) / k, Z = (bz - z0) / k, Y = by - y0;
+        const [X, Z] = rotCell(rot, (bx - x0) / k, (bz - z0) / k, W, H), Y = by - y0;
         const c = P(X + 0.5, Z + 0.5, Y); if (c[0] < -margin || c[0] > cw + margin || c[1] < -margin || c[1] > ch + margin) return;
         const see = clear(id), rgb = colOf(eKey(e)), sh = k === 1 ? shapeOf(id) : null;
         // Keine ganzen Würfel (wie die normale 3D-Ansicht): Spinnennetz als Bild in der Blockmitte, Pflanzen/Kerzen stehend, Carpet/Druckplatte flach
@@ -5653,7 +5716,7 @@ function applyPlatform(key) {
           else { quad([P(X + 1, Z, Y + h), P(X + 1, Z + 1, Y + h), P(X + 1, Z + 1, Y), P(X + 1, Z, Y)], shade(rgb, R)); quad([P(X, Z + 1, Y + h), P(X + 1, Z + 1, Y + h), P(X + 1, Z + 1, Y), P(X, Z + 1, Y)], shade(rgb, L)); quad([P(X, Z, Y + h), P(X + 1, Z, Y + h), P(X + 1, Z + 1, Y + h), P(X, Z + 1, Y + h)], shade(rgb, 1)); }
           return;
         }
-        const sE = !occ.has(`${bx + k},${by},${bz}`), sS = !occ.has(`${bx},${by},${bz + k}`), sT = !occ.has(`${bx},${by + 1},${bz}`);
+        const sE = !occ.has(`${bx + dE[0]},${by},${bz + dE[1]}`), sS = !occ.has(`${bx + dS[0]},${by},${bz + dS[1]}`), sT = !occ.has(`${bx},${by + 1},${bz}`);
         if (see) g.globalAlpha = id === 'water' ? 0.7 : id === 'glass' ? 0.3 : 0.45;
         if (TX) {
           const wl = e.props && e.props.waterlogged === 'true' && /leaves/.test(id), tn = id === 'water' ? 'water' : id === 'glass' ? 'glass#gen' : wl ? isoTexName(id) + '@w' : texSide(id);
@@ -5678,14 +5741,13 @@ function applyPlatform(key) {
     } else drawAll(g0, (id) => sel.has(id));
     const g = g0;
     g.font = `${12 * dpr}px ${getComputedStyle(document.body).fontFamily}`; g.textBaseline = 'top';
-    const label = `${all ? `All maps (${result.mx} × ${result.mz})${k > 1 ? ` · ${k} × ${k} blocks per cube` : ''}` : `Map ${sx}.${sz}`} · Color Suppression layers · seen from south`, lx = (all ? 6 : 48) * dpr;
-    isoLabel(label, '', lx / dpr);
+    const label = `${all ? `All maps (${result.mx} × ${result.mz})${k > 1 ? ` · ${k} × ${k} blocks per cube` : ''}` : `Map ${sx}.${sz}`} · Color Suppression layers`, lx = (all ? 6 : 48) * dpr;
+    isoRotBtnShow(rot); isoLabel('', '', lx / dpr); // Map steht oben bei Split, die Richtung zeigt der Kompass
     const many = all && (result.mx > 1 || result.mz > 1);
     if (many) { // Maps überfahren und anklicken wie in der normalen Übersicht (Rahmen auf halber Höhe)
-      if (!TX && isoTexOk) isoLabel(label, 'Too big for textures – click a map (or choose a Split) for the detailed view', lx / dpr);
-      isoHit = { ox: ox - ((0 - x0) / k - (0 - z0) / k) * 0, oy, tw, hu, k, W, H, flip: false, yr: range / 2, RW: result.w, RH: result.h, mx: result.mx, mz: result.mz, P: (x, z, y) => P(x - x0 / k, z - z0 / k, y) };
+      if (!TX && isoTexOk) isoLabel('', 'Too big for textures – click a map (or choose a Split) for the detailed view', lx / dpr);
+      isoHit = { ox, oy, tw, hu, k, yr: range / 2, RW: result.w, RH: result.h, mx: result.mx, mz: result.mz, P, toScr: (x, z) => rotPt(rot, x - x0 / k, z - z0 / k, W, H), toDat: (x, z) => { const q = unrotPt(rot, x, z, W, H); return [q[0] + x0 / k, q[1] + z0 / k]; } };
       // isoTileAt rechnet von ox/oy aus: Ursprung auf Block 0,0 der Mapart verschieben
-      const o0 = P(-x0 / k, -z0 / k, 0); isoHit.ox = o0[0]; isoHit.oy = o0[1];
       if (!isoBase) isoBase = document.createElement('canvas');
       isoBase.width = cw; isoBase.height = ch; isoBase.getContext('2d').drawImage(cv, 0, 0);
       if (isoHover) isoOutline(cv, isoHover);
@@ -5780,11 +5842,12 @@ function applyPlatform(key) {
     }
     if (!any) return;
     const flip = rise > 0; // steigt nach Süden an → von Norden schauen (um 180° gedreht)
+    const rot = isoRot === null ? (flip ? 2 : 0) : isoRot, SW = rot & 1 ? H : W, SH = rot & 1 ? W : H; // Bildschirmraster (gedreht)
     const range = hi - lo, pad = 28 * dpr;
     // tw: Breite eines Feldes (k Blöcke); Höhe pro Block: 0,6 × Blockbreite
     const fit = Math.min((cw - 2 * pad) / ((W + H) / 2), (ch - 2 * pad - 24 * dpr) / ((W + H) / 4 + 0.6 * range / k));
     const tw = fit * isoView.z, hu = tw * 0.6 / k; // Zoom: Vielfaches der eingepassten Grösse, verschoben um isoView.x/y
-    const ox = (cw - (W + H) * tw / 2) / 2 + H * tw / 2 + isoView.x * dpr, oy = (ch + 24 * dpr - ((W + H) * tw / 4 + range * hu)) / 2 + hi * hu + isoView.y * dpr;
+    const ox = (cw - (W + H) * tw / 2) / 2 + SH * tw / 2 + isoView.x * dpr, oy = (ch + 24 * dpr - ((W + H) * tw / 4 + range * hu)) / 2 + hi * hu + isoView.y * dpr;
     const P = (x, z, y) => [ox + (x - z) * tw / 2, oy + (x + z) * tw / 4 - y * hu];
     const shade = (rgb, f, p) => { const v = tw >= 5 ? (((p % W) + Math.floor(p / W)) & 1 ? 1.018 : 0.982) : 1; /* ganz schwaches Schachbrett: Blöcke gerade noch unterscheidbar */ return `rgb(${rgb.map((c) => Math.max(0, Math.min(255, Math.round((22 + c * 0.92) * f * v)))).join(',')})`; };
     // Fläche + feiner Rand in gleicher Farbe: schliesst die hellen Haarlinien (Kantenglättung) zwischen Nachbarflächen
@@ -5792,7 +5855,7 @@ function applyPlatform(key) {
     const quad = (pts, c) => { g.fillStyle = c; g.strokeStyle = c; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let q = 1; q < pts.length; q++) g.lineTo(pts[q][0], pts[q][1]); g.closePath(); g.fill(); g.stroke(); };
     const face = (x0, z0, x1, z1, y0, y1, c) => quad([P(x0, z0, y1), P(x1, z1, y1), P(x1, z1, y0), P(x0, z0, y0)], c);
     const L = 0.78, R = 0.6;
-    const at = (X, Z) => (X >= 0 && X < W && Z >= 0 && Z < H ? (flip ? (H - 1 - Z) * W + (W - 1 - X) : Z * W + X) : -1);
+    const at = (X, Z) => { if (X < 0 || X >= SW || Z < 0 || Z >= SH) return -1; const x = rot === 0 ? X : rot === 2 ? W - 1 - X : rot === 1 ? Z : W - 1 - Z, z = rot === 0 ? Z : rot === 2 ? H - 1 - Z : rot === 1 ? H - 1 - X : X; return z * W + x; }; // Bildschirmfeld → Feld
     // Kästchen innerhalb eines Feldes: Rand m, von y0 bis y0 + h (in Blöcken über dem Boden y)
     const box = (X, Z, m, y0, h, rgb, p, f = 1) => {
       const a0 = X + m, a1 = X + 1 - m, c0 = Z + m, c1 = Z + 1 - m;
@@ -5871,7 +5934,7 @@ function applyPlatform(key) {
     for (const pass of twoPass ? [1, 2] : [0]) {
     if (pass === 1) { const off = document.createElement('canvas'); off.width = cw; off.height = ch; g = off.getContext('2d'); g.imageSmoothingEnabled = g0.imageSmoothingEnabled; }
     if (pass === 2) { const off = g.canvas; g = g0; g.globalAlpha = 0.3; g.drawImage(off, 0, 0); g.globalAlpha = 1; for (const [p, k, t] of hitSave) { kind[p] = k; top[p] = t; low[p] = bot[p]; } kindSave = kind.slice(); for (let q = 0; q < kind.length; q++) if (kind[q] >= 0 && !mat.show.has(bi[q])) kind[q] = -1; } // gewählte Blöcke ganz im Vordergrund, wie beim Anklicken: die anderen verdecken keine Seiten
-    for (let s2 = 0; s2 <= W + H - 2; s2++) for (let X = Math.max(0, s2 - H + 1); X <= Math.min(W - 1, s2); X++) {
+    for (let s2 = 0; s2 <= SW + SH - 2; s2++) for (let X = Math.max(0, s2 - SH + 1); X <= Math.min(SW - 1, s2); X++) {
       const Z = s2 - X, p = at(X, Z), kk = kind[p]; if (kk < 0) continue;
       const [cx, cy] = P(X + 0.5, Z + 0.5, bot[p]); if (cx < -margin || cx > cw + margin || cy < -margin || cy > ch + margin) continue; // ausserhalb (Zoom)
       const hit = !mat.show.size || mat.show.has(bi[p]) || only && kk === 4 && (platSel || supSel);
@@ -5912,14 +5975,15 @@ function applyPlatform(key) {
     g = g0; g.globalAlpha = 1;
     // Beschriftung oben (rechts vom Zurück-Pfeil)
     g.font = `${12 * dpr}px ${getComputedStyle(document.body).fontFamily}`; g.textBaseline = 'top';
-    const label = `${all ? `All maps (${result.mx} × ${result.mz})${k > 1 ? ` · 1 of every ${k} blocks` : ''}` : `Map ${sx}.${sz}`} · seen from ${flip ? 'north' : 'south'}${noob ? ` · noobline ${flip ? 'in front' : 'at the back'}` : ''}`;
+    const label = `${all ? `All maps (${result.mx} × ${result.mz})${k > 1 ? ` · 1 of every ${k} blocks` : ''}` : `Map ${sx}.${sz}`}${noob ? ` · noobline ${rot === 2 ? 'in front' : rot === 0 ? 'at the back' : 'at the side'}` : ''}`; // Blickrichtung zeigt der Kompass rechts
     const lx = all ? 6 : 48;
     const many = all && (result.mx > 1 || result.mz > 1);
-    isoLabel(label, many && k > 1 ? 'Too big for textures – click a map (or choose a Split) for the detailed view' : '', lx); // Hinweis: zu gross für Texturen → Split
+    isoRotBtnShow(rot);
+    isoLabel('', many && k > 1 ? 'Too big for textures – click a map (or choose a Split) for the detailed view' : '', lx); // Hinweis: zu gross für Texturen → Split
     // Für das Überfahren und Anklicken der Maps: fertiges Bild merken, Umrandung später darüber zeichnen
     if (many) {
       let yr = 0; if (stairs) { let sm = 0, c = 0; for (let p = 0; p < n; p++) if (kind[p] >= 0) { sm += bot[p]; c++; } yr = c ? sm / c : 0; }
-      isoHit = { ox, oy, tw, hu, k, W, H, flip, yr, RW, RH, mx: result.mx, mz: result.mz, P };
+      isoHit = { ox, oy, tw, hu, k, yr, RW, RH, mx: result.mx, mz: result.mz, P, toScr: (x, z) => rotPt(rot, x, z, W, H), toDat: (x, z) => unrotPt(rot, x, z, W, H) };
       if (!isoBase) isoBase = document.createElement('canvas');
       isoBase.width = cw; isoBase.height = ch; isoBase.getContext('2d').drawImage(cv, 0, 0);
       if (isoHover) isoOutline(cv, isoHover);
@@ -5930,7 +5994,7 @@ function applyPlatform(key) {
     const h = isoHit; if (!h) return null;
     const dpr = cv.width / Math.max(1, cv.clientWidth), sx = cx * dpr, sy = cy * dpr;
     const a = (sx - h.ox) / (h.tw / 2), b = (sy - h.oy + h.yr * h.hu) / (h.tw / 4);
-    let fx = (a + b) / 2, fz = (b - a) / 2; if (h.flip) { fx = h.W - fx; fz = h.H - fz; }
+    const [fx, fz] = h.toDat((a + b) / 2, (b - a) / 2); // Bildschirm → Mapart (in Feldern)
     const X = fx * h.k, Z = fz * h.k; if (X < 0 || Z < 0 || X >= h.RW || Z >= h.RH) return null;
     const tx = Math.floor(X / TILE), tz = Math.floor(Z / TILE); return tx < h.mx && tz < h.mz ? [tx, tz] : null;
   }
@@ -5938,14 +6002,14 @@ function applyPlatform(key) {
     const h = isoHit; if (!h || !isoBase) return;
     const g = cv.getContext('2d'); g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(isoBase, 0, 0); g.globalCompositeOperation = 'source-over'; // copy: Ränder nicht doppelt
     if (!t) return;
-    const d = (b, m) => (h.flip ? m - b / h.k : b / h.k);
-    const x0 = d(t[0] * TILE, h.W), x1 = d(Math.min((t[0] + 1) * TILE, h.RW), h.W), z0 = d(t[1] * TILE, h.H), z1 = d(Math.min((t[1] + 1) * TILE, h.RH), h.H);
-    const pts = [h.P(x0, z0, h.yr), h.P(x1, z0, h.yr), h.P(x1, z1, h.yr), h.P(x0, z1, h.yr)], dpr = cv.width / Math.max(1, cv.clientWidth);
+    const x0 = t[0] * TILE / h.k, x1 = Math.min((t[0] + 1) * TILE, h.RW) / h.k, z0 = t[1] * TILE / h.k, z1 = Math.min((t[1] + 1) * TILE, h.RH) / h.k;
+    const pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => { const q = h.toScr(x, z); return h.P(q[0], q[1], h.yr); }), dpr = cv.width / Math.max(1, cv.clientWidth);
     g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath();
     const lw = Math.max(2, Math.round(2 * dpr)); g.lineJoin = 'miter'; // wie in der flachen Ansicht: nur der Rahmen
     g.lineWidth = lw * 2; g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke(); g.lineWidth = lw; g.strokeStyle = '#c9c7c2'; g.stroke();
   }
   function iso3d(on) {
+    if (!on || !isoOn) isoRot = null; // 3D verlassen (oder neu geöffnet): Drehung zurück auf die Standardrichtung
     isoOn = on; setDimSwitch(); document.body.classList.toggle('iso3don', on); try { zoomView(); } catch (e) { /* beim Start */ }
     const wrap = $('wrap'); wrap.classList.toggle('iso3d', on); $('isoStage').hidden = !on;
     if (on) { setTool(null); wrap.scrollLeft = 0; wrap.scrollTop = 0; isoView.z = 1; isoView.x = isoView.y = 0; isoRender($('isoStage')); }
@@ -5964,6 +6028,9 @@ function applyPlatform(key) {
   $('isoStage').addEventListener('wheel', (e) => { e.preventDefault(); const r = $('isoStage').getBoundingClientRect(); isoZoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   // Ziehen verschiebt (links oder die Verschiebe-Taste); während dem Ziehen wird nur das fertige Bild verschoben
   let isoDrag = null;
+  $('isoRotBtn').addEventListener('click', () => { // 90° im Uhrzeigersinn: Süden → Westen → Norden → Osten
+    const cur = ISO_DIR.indexOf($('isoRotBtn').dataset.dir || 'south'); isoRot = ((cur < 0 ? 0 : cur) + 3) % 4; isoHover = null; isoRender($('isoStage'));
+  });
   $('isoStage').addEventListener('pointerdown', (e) => {
     if (!(e.button === 0 || (UIS.keys.pan || '') === `Mouse${e.button}`) || isoView.z <= 1) return;
     e.preventDefault(); isoMoved = false; isoDrag = { x: e.clientX, y: e.clientY }; $('isoStage').setPointerCapture(e.pointerId); $('isoStage').style.cursor = 'grabbing';

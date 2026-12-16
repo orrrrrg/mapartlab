@@ -34,9 +34,10 @@ MapartLab builds upon the work of these projects – thank you!
 - **Compare** – see presets, dithering methods, dithering strength, colour distances and brightness / contrast / saturation / gamma side by side, each with an accuracy value; click a picture to use it. The original picture can be shown next to them.
 - **Layers 0–10** – draw on separate layers, place a second picture on its own layer and move / scale it, hide or delete a layer without touching the picture.
 - **History list** – every step with tool, layer and block; jump back to any step, undone steps stay in grey and can be done again.
-- **Isometric 3D preview** with real block textures and shapes (carpets, plates, plants), platform, supports and noobline – for Color Suppression with both layers, the fillers and the glass floor.
+- **Isometric 3D preview** with real block textures and shapes (carpets, plates, plants), platform, supports and noobline – for Color Suppression with both layers, the fillers and the glass floor. Turn it in 90° steps with the compass.
 - **Material isolation in 2D and 3D** – click blocks in MATERIAL to see only them, also the staircase supports and the Color Suppression fillers. With the magic wand and fill you swap one block for another in a few clicks.
 - **Presets** – Tech, Image and Blocks presets (Universal, Carpets, Full Blocks, Piston Clear, Color Suppression and your own). Save the current settings right in the list; link presets that belong together (choosing one also sets the others); edit, download and upload them in Manage presets.
+- **Block search** – find any block by name, also the ones in the block settings; if a block can't be used right now, the box that blocks it flashes red.
 - **Blocks from other sites** – upload a MapartCraft palette (`.txt`), paste a MapartCraft preset link or upload a DaMapArts profile; it is saved as a blocks preset.
 - **Cleaner colours** – colour matching that keeps strong blue blue instead of turning it purple, and «Calm dark areas», which stops single bright blocks from popping up in dark parts of the picture.
 - **Deep zoom** – zoom in until one block is about 20 points big, also on big map arts, to pick single blocks.
