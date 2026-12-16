@@ -52,6 +52,7 @@ async def main():
         # START: Knöpfe oben links (leere Karte)
         ob = await rect(pg, '#openBtn'); vm = await rect(pg, '#viewMode')
         await shot(pg, 'start', [ob[0], ob[1], vm[0] - ob[0] - 8, ob[3]], [('#openBtn', 'c'), ('#trashBtn', 'c'), ('#setBtn', 'c'), ('#helpBtn', 'c')], 10)
+        await js(pg, "document.getElementById('setAcc').checked=true;document.getElementById('setAcc').onchange()", 300)  # Palette accuracy für den Guide einblenden
         await pg.set_input_files('#file', PIC); await pg.wait_for_timeout(3500)
         await js(pg, setpre('Pixel Art'), 2500)  # saubere Flächen für die Beispiele
         # Überblick über die ganze Seite
@@ -66,7 +67,7 @@ async def main():
         # Manage presets über die Liste
         await js(pg, "document.querySelector('#techPreset + .dd').click()", 400)
         await js(pg, "document.querySelector('.ddlist[data-for=techPreset] .ddopt[data-v=\"__manage\"]').click()", 600)
-        await shot(pg, 'presetmanage', '#pmgOv .pmcard', [('#presetManage .pmrow:nth-of-type(3) .pmn', 'l'), ('#presetManage .pmrow:nth-of-type(3) .pmc', 'l'), ('#presetManage .pmrow:nth-of-type(3) .pmlink', 'l'), ('#presetManage .pmrow:nth-of-type(3) .pmed', 'r'), ('#presetManage .pmrow:nth-of-type(3) .pmdn', 'r'), ('#presetManage .pmrow:nth-of-type(3) .pmdel', 'r'), ('#pmAddNew', 'l'), ('#pmUpNew', 'r'), ('#presetRestore', 'l'), ('#presetDown', 'r')], 0)
+        await shot(pg, 'presetmanage', '#pmgOv .pmcard', [('#presetManage .pmrow:nth-of-type(3) .pmn', 'l'), ('#presetManage .pmrow:nth-of-type(3) .pmc', 'l'), ('#presetManage .pmrow:nth-of-type(3) .pmlink', 'l'), ('#presetManage .pmrow:nth-of-type(3) .pmed', 'r'), ('#presetManage .pmrow:nth-of-type(3) .pmdel', 'r'), ('#pmAddNew', 'l'), ('#pmUpNew', 'r'), ('#presetRestore', 'l'), ('#presetDown', 'r')], 0)
         # Fenster «Add preset» (aus Manage presets)
         await js(pg, "document.getElementById('pmAddNew').click()", 400)
         await js(pg, "document.getElementById('presetName').value='2b2t';document.getElementById('presetName').dispatchEvent(new Event('input'))", 200)
@@ -80,6 +81,9 @@ async def main():
         await js(pg, "document.getElementById('pmUpNew').click()", 400)
         await shot(pg, 'presetup', '#pupOv .pmcard', [('#presetUp', 'r'), ('#presetLinkGo', 'r')], 0)
         await js(pg, "document.getElementById('pupX').click()", 300)
+        await js(pg, "document.getElementById('presetDown').click()", 400)
+        await shot(pg, 'presetdl', '#pdlOv .pmcard', [('#pdlAll', 'l'), ('#pdlList', 'l'), ('#pdlGo', 'l')], 0)
+        await js(pg, "document.getElementById('pdlX').click()", 300)
         await js(pg, "document.getElementById('pmgX').click()", 300)
         await js(pg, "document.querySelector('#techPreset + .dd').click()", 300)
         await js(pg, "[...document.querySelectorAll('.ddlist[data-for=techPreset] .ddopt')].find(o=>o.textContent.trim()==='Flat Full Block').click()", 2500)

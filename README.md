@@ -38,6 +38,7 @@ MapartLab builds upon the work of these projects – thank you!
 - **Material isolation in 2D and 3D** – click blocks in MATERIAL to see only them, also the staircase supports and the Color Suppression fillers. With the magic wand and fill you swap one block for another in a few clicks.
 - **Presets** – Tech, Image and Blocks presets (Universal, Carpets, Full Blocks, Piston Clear, Color Suppression and your own). Save the current settings right in the list; link presets that belong together (choosing one also sets the others); edit, download and upload them in Manage presets.
 - **Blocks from other sites** – upload a MapartCraft palette (`.txt`), paste a MapartCraft preset link or upload a DaMapArts profile; it is saved as a blocks preset.
+- **Cleaner colours** – colour matching that keeps strong blue blue instead of turning it purple, and «Calm dark areas», which stops single bright blocks from popping up in dark parts of the picture.
 - **Deep zoom** – zoom in until one block is about 20 points big, also on big map arts, to pick single blocks.
 - **Your own setup** – dark / light theme, pixel or readable font, preview backgrounds, and every keyboard shortcut can be changed.
 

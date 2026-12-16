@@ -97,8 +97,25 @@ const MAPART = (() => {
     const l = dL / SL, c = dC / SC, h = dH / SH;
     return wL * l * l + c * c + h * h + RT * c * h;
   }
+  // Lab mit Blau-Korrektur: CIELAB hält sehr kräftiges Blau für näher an Lila als an die anderen Blautöne
+  // (bekannte Schwäche, z. B. ohne Wasserfarbe bei CrubTech → purple_concrete statt blue_concrete).
+  // Nur für Zielfarben im kräftigen Blau (Oklab-Farbton 235–295°, Sättigung ab 14) wird stufenlos Oklab beigemischt,
+  // alle anderen Farben rechnen genau wie vorher.
+  const BLUE_K = 10; // Oklab-Abstand² × 10 ≈ Lab-Abstand² (Median über alle Kartenfarben)
+  function labBlue(r, g, b) {
+    const L = rgb2lab(r, g, b), o = rgb2oklab(r, g, b);
+    const h = (Math.atan2(o[2], o[1]) * 180 / Math.PI + 360) % 360, C = Math.hypot(o[1], o[2]);
+    const th = h < 235 || h > 295 ? 0 : h < 250 ? (h - 235) / 15 : h > 285 ? (295 - h) / 10 : 1;
+    const tc = C <= 14 ? 0 : C >= 20 ? 1 : (C - 14) / 6;
+    L.push(th * tc, o[0], o[1], o[2]); return L;
+  }
+  function labBlueDist(a, b, w) {
+    const d = w * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2, t = a[3];
+    if (!t) return d;
+    return (1 - t) * d + t * BLUE_K * (w * (a[4] - b[4]) ** 2 + (a[5] - b[5]) ** 2 + (a[6] - b[6]) ** 2);
+  }
   const SPACES = {
-    lab: { conv: rgb2lab, dist: (a, b, w) => w * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 },
+    lab: { conv: labBlue, dist: labBlueDist },
     oklab: { conv: rgb2oklab, dist: (a, b, w) => w * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 },
     ciede2000: { conv: rgb2lab50, dist: ciede2000Sq },
     lab50: { conv: rgb2lab50, dist: (a, b, w) => w * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 }, // CIE76 D50 (wie MapartCraft «Better colour»)
@@ -309,7 +326,7 @@ const MAPART = (() => {
   };
 
   const DEFAULTS = {
-    dither: 'floyd', strength: 100, serpentine: false, edgeMask: false, edgeThreshold: 40,
+    dither: 'floyd', strength: 100, serpentine: false, calmDark: true, edgeMask: false, edgeThreshold: 40,
     space: 'lab', lumWeight: 1, brightness: 100, contrast: 100, saturation: 100, red: 100, green: 100, blue: 100, maxColours: 0,
     denoise: false, denoiseStrength: 25, background: [255, 255, 255], tech: 'flat', noobline: 'mirror',
     rotation: 0, gamma: 100, autoLevels: false, denoiseMethod: 'none', islands: 0, autoPalette: 0, resize: 'smooth',
@@ -410,6 +427,7 @@ const MAPART = (() => {
     const strength = Math.max(0, Math.min(200, o.strength)) / 100;
     const rot = (o.rotation || 0) * Math.PI / 180, rcos = Math.cos(rot), rsin = Math.sin(rot);
     const kernel = KERNELS[o.dither];
+    const calm = !!kernel && o.calmDark !== false; // nur bei Fehlerverteilung (Floyd usw.): sonst keine hellen Farbpunkte im Dunkeln
     const matrix = ORDERED[o.dither];
     const indices = new Uint16Array(n).fill(NONE);
     const tones = new Uint8Array(n);
@@ -438,6 +456,11 @@ const MAPART = (() => {
         const x = rtl ? width - 1 - s : s;
         const p = y * width + x;
         let r = buf[p * 3], g = buf[p * 3 + 1], b = buf[p * 3 + 2];
+        if (calm) { // «Calm dark areas»: aufgestauter Fehler darf die Farbe nur begrenzt verschieben – je dunkler, desto weniger
+          const fr = f[p * 3], fg = f[p * 3 + 1], fb = f[p * 3 + 2], lim = 20 + 0.5 * Math.max(fr, fg, fb);
+          r = r < fr - lim ? fr - lim : r > fr + lim ? fr + lim : r; g = g < fg - lim ? fg - lim : g > fg + lim ? fg + lim : g; b = b < fb - lim ? fb - lim : b > fb + lim ? fb + lim : b;
+          buf[p * 3] = r; buf[p * 3 + 1] = g; buf[p * 3 + 2] = b;
+        }
         const damp = em ? 1 - em[p] : 1;
         if (matrix && strength > 0 && damp > 0.2) {
           const nm = matrix.length;
