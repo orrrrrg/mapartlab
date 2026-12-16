@@ -28,8 +28,19 @@ async def shot(pg, name, clip, marks, pad=10, maxw=1600):
         t = str(n); tw = d.textlength(t, font=FONT); d.text((cx - tw / 2, cy - 12), t, fill=INK, font=FONT)
     if im.width > maxw: im = im.resize((maxw, round(im.height * maxw / im.width)), Image.LANCZOS)
     im.save(os.path.join(OUT, name + '.png')); SIZES[name] = [round(im.width / 2), round(im.height / 2)]; print(name, im.size)
+def sample(): # Landschaft mit Himmel, Sonne und Hügeln – weiche Verläufe für COMPARE
+    W, H = 512, 512; im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im)
+    for y in range(H):
+        t = y / H; d.line([(0, y), (W, y)], fill=(int(40 + 180 * t), int(90 + 110 * t), int(200 - 60 * t)))
+    d.ellipse((330, 70, 430, 170), fill=(255, 214, 120))
+    for k, (c, off) in enumerate((((70, 130, 70), 300), ((40, 100, 50), 360), ((120, 90, 60), 430))):
+        pts = [(x, off + 40 * __import__('math').sin(x / (60 + 20 * k) + k)) for x in range(0, W + 8, 8)] + [(W, H), (0, H)]
+        d.polygon(pts, fill=c)
+    from PIL import ImageFilter
+    im = im.filter(ImageFilter.GaussianBlur(2)); p = '/tmp/_cmp_sample.png'; im.save(p); return p
 async def js(pg, code, wait=600): await pg.evaluate(code); await pg.wait_for_timeout(wait)
 def setsel(id_, v): return f"(()=>{{const s=document.getElementById('{id_}');s.value='{v}';s.dispatchEvent(new Event('change'))}})()"
+def setpre(label): return f"(()=>{{const s=document.getElementById('preset');s.value=[...s.options].find(o=>o.textContent==='{label}').value;s.dispatchEvent(new Event('change'))}})()"
 def setlayer(n): return setsel('layer', str(n))
 async def drag(pg, x0, y0, x1, y1, steps=8):
     await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x1, y1, steps=steps); await pg.mouse.up(); await pg.wait_for_timeout(400)
@@ -42,31 +53,57 @@ async def main():
         ob = await rect(pg, '#openBtn'); vm = await rect(pg, '#viewMode')
         await shot(pg, 'start', [ob[0], ob[1], vm[0] - ob[0] - 8, ob[3]], [('#openBtn', 'c'), ('#trashBtn', 'c'), ('#setBtn', 'c'), ('#helpBtn', 'c')], 10)
         await pg.set_input_files('#file', PIC); await pg.wait_for_timeout(3500)
-        await js(pg, setsel('preset', 'pixelart'), 2500)  # saubere Flächen für die Beispiele
+        await js(pg, setpre('Pixel Art'), 2500)  # saubere Flächen für die Beispiele
         # Überblick über die ganze Seite
-        await shot(pg, 'overview', [0, 0, 1900, 1150], [('.presetsec', 'r'), ('.techsec', 'r'), ('.optsec:has(#opts)', 'r'), ('.blocksec', 'r'), ('.seg.erase', 'c'), ('#cv', 'c'), ('.sizesec', 'l'), ('.accsec', 'l'), ('.matsec', 'l'), ('.dlsec', 'l')], 0, 1200)
-        # PRESET
-        await js(pg, "document.querySelector('[data-for=presetOpts]').click()")
-        await shot(pg, 'preset', '.presetsec', [('#userPreset + .dd', 'l'), ('.presetsec .gear', 'r'), ('.presetsec .partrow', 'l'), ('#presetLyBtn', 'l'), ('#presetName', 'l'), ('#presetSave', 'r'), ('#presetDown', 'r'), ('#presetUp', 'r'), ('#presetLinkGo', 'r'), ('#presetRestore', 'r')])
-        await js(pg, "document.getElementById('presetLyBtn').click()", 300)
-        await js(pg, "document.querySelector('#presetLyList [data-ly=\"2\"]').click()", 200)
-        ps = await rect(pg, '.presetsec'); ll = await rect(pg, '#presetLyList')
-        await shot(pg, 'preset2', [ps[0], ps[1], ps[2], ll[1] + ll[3] - ps[1]], [('#presetLyBtn', 'l'), ('#presetLyList [data-ly="none"]', 'r'), ('#presetLyList [data-ly="2"]', 'r')])
-        await js(pg, "document.querySelector('#presetLyList [data-ly=\"none\"]').click()", 200)
-        await pg.mouse.click(950, 1120); await js(pg, "document.querySelector('[data-for=presetOpts]').click()")
+        await shot(pg, 'overview', [0, 0, 1900, 1150], [('.techsec', 'r'), ('.optsec:has(#opts)', 'r'), ('.blocksec', 'r'), ('.seg.erase', 'c'), ('#cv', 'c'), ('.sizesec', 'l'), ('.accsec', 'l'), ('.matsec', 'l'), ('.dlsec', 'l')], 0, 1200)
+        # PRESETS: Tech-Liste – «Add Preset +» wird zum Namensfeld, darunter «Manage presets»
+        await js(pg, "document.querySelector('#techPreset + .dd').click()", 400)
+        await js(pg, "document.querySelector('.ddlist[data-for=techPreset] .ddopt[data-v=\"__add\"]').click()", 300)
+        await pg.keyboard.type('My flat'); await pg.wait_for_timeout(200)
+        ul = await rect(pg, '.ddlist[data-for=techPreset]'); ts = await rect(pg, '.techsec')
+        await shot(pg, 'presetlist', [ts[0], ts[1], max(ts[2], ul[0] + ul[2] - ts[0]) + 4, ul[1] + ul[3] - ts[1]], [('#techPreset + .dd', 'l'), ('.ddlist[data-for=techPreset] .padin', 'l'), ('.ddlist[data-for=techPreset] .paddgo', 'r'), ('.ddlist[data-for=techPreset] .ddopt[data-v="__manage"]', 'l')])
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(600)
+        # Manage presets über die Liste
+        await js(pg, "document.querySelector('#techPreset + .dd').click()", 400)
+        await js(pg, "document.querySelector('.ddlist[data-for=techPreset] .ddopt[data-v=\"__manage\"]').click()", 600)
+        await shot(pg, 'presetmanage', '#pmgOv .pmcard', [('#presetManage .pmrow:nth-of-type(3) .pmn', 'l'), ('#presetManage .pmrow:nth-of-type(3) .pmc', 'l'), ('#presetManage .pmrow:nth-of-type(3) .pmlink', 'l'), ('#presetManage .pmrow:nth-of-type(3) .pmed', 'r'), ('#presetManage .pmrow:nth-of-type(3) .pmdn', 'r'), ('#presetManage .pmrow:nth-of-type(3) .pmdel', 'r'), ('#pmAddNew', 'l'), ('#pmUpNew', 'r'), ('#presetRestore', 'l'), ('#presetDown', 'r')], 0)
+        # Fenster «Add preset» (aus Manage presets)
+        await js(pg, "document.getElementById('pmAddNew').click()", 400)
+        await js(pg, "document.getElementById('presetName').value='2b2t';document.getElementById('presetName').dispatchEvent(new Event('input'))", 200)
+        await shot(pg, 'preset', '#pmOv .pmcard', [('#presetName', 'l'), ('#presetSave', 'r'), ('#pmIncSec .pminc', 'l'), ('#pmLyList', 'l')], 0)
+        await js(pg, "document.getElementById('pmX').click()", 300)
+        # Fenster «Edit tech preset» (✎ bei Color Suppression)
+        await js(pg, "[...document.querySelectorAll('#presetManage .pmrow')].find(r=>r.querySelector('.pmn').textContent==='Color Suppression').querySelector('.pmed').click()", 500)
+        await shot(pg, 'preset2', '#pmOv .pmcard', [('#presetName', 'l'), ('#pmNew .presethint', 'l'), ('#pmLinks', 'l'), ('#pmRestore', 'l')], 0)
+        await js(pg, "document.getElementById('pmX').click()", 300)
+        # Fenster «Upload presets»
+        await js(pg, "document.getElementById('pmUpNew').click()", 400)
+        await shot(pg, 'presetup', '#pupOv .pmcard', [('#presetUp', 'r'), ('#presetLinkGo', 'r')], 0)
+        await js(pg, "document.getElementById('pupX').click()", 300)
+        await js(pg, "document.getElementById('pmgX').click()", 300)
+        await js(pg, "document.querySelector('#techPreset + .dd').click()", 300)
+        await js(pg, "[...document.querySelectorAll('.ddlist[data-for=techPreset] .ddopt')].find(o=>o.textContent.trim()==='Flat Full Block').click()", 2500)
         # TECH
         await js(pg, "document.querySelector('[data-for=techOpts]').click()")
-        await shot(pg, 'tech', '.techsec', [('#techMode + .dd', 'l'), ('#platRow', 'l'), ('#noobline + .dd', 'l')])
+        await shot(pg, 'tech', '.techsec', [('#techPreset + .dd', 'l'), ('#modeRow', 'l'), ('#platRow', 'l'), ('#noobline + .dd', 'l')])
+        await js(pg, setsel('techMode', 'suppress'), 2500)
+        await js(pg, "document.getElementById('cspType').value='twolayer';document.getElementById('cspType').dispatchEvent(new Event('change'))", 1500)
+        await shot(pg, 'tech3', '.techsec', [('#modeRow', 'l'), ('#cspTypeRow', 'l'), ('#cspGapRow', 'l'), ('#cspDirRow', 'l'), ('#cspWaterRow', 'l'), ('#cspSepRow', 'l')])
+        await js(pg, "document.getElementById('cspType').value='crubtech';document.getElementById('cspType').dispatchEvent(new Event('change'))", 800)
+        await js(pg, setsel('techMode', 'flat'), 2500)
         await js(pg, setsel('techMode', 'stairs') + ';' + setsel('where', 'all'), 2500)
-        await shot(pg, 'tech2', '.techsec', [('#techMode + .dd', 'l'), ('#stairRow', 'l'), ('#whereRow', 'l'), ('#supRow', 'l'), ('#noobline + .dd', 'l')])
+        await shot(pg, 'tech2', '.techsec', [('#modeRow', 'l'), ('#stairRow', 'l'), ('#whereRow', 'l'), ('#supRow', 'l'), ('#noobline + .dd', 'l')])
         await js(pg, setsel('where', 'none') + ';' + setsel('techMode', 'flat') + ";" + "document.querySelector('[data-for=techOpts]').click()", 2500)
         # IMAGE
         await js(pg, "document.querySelector('[data-for=opts]').click()")
         await shot(pg, 'image', '.optsec:has(#opts)', [('#preset + .dd', 'l'), ('#opts .optsub[data-sec=scaling] > summary', 'r'), ('#opts .optsub[data-sec=dither] > summary', 'r'), ('#opts .optsub[data-sec=image] > summary', 'r'), ('#opts .optsub[data-sec=balance] > summary', 'r'), ('#optreset', 'r')])
         await js(pg, "document.querySelector('[data-for=opts]').click()")
+        # BLOCKS: wie früher ohne Plattform-Lücken (Surface none) und mit allen Blöcken (Palette Universal)
+        await js(pg, setsel('platform', 'none'), 2500)
+        await js(pg, "(()=>{const s=document.getElementById('blockPal');s.value=[...s.options].find(o=>o.textContent==='Universal').value;s.dispatchEvent(new Event('change'))})()", 2500)
         # BLOCKS: Übersicht
         bs = await rect(pg, '.blocksec')
-        await shot(pg, 'blocks', [bs[0], bs[1], bs[2], 400], [('#blockCount', 'l'), ('#blockMode', 'l'), ('.blocksec .gear', 'r'), ('#filterRow', 'l'), ('#blkSort', 'r'), ('.blk[aria-pressed=true]', 'l'), ('.blk .sw', 'r')], 0)
+        await shot(pg, 'blocks', [bs[0], bs[1], bs[2], 400], [('#blockCount', 'l'), ('#blockPal + .dd', 'l'), ('.blocksec .gear', 'r'), ('#blockMode', 'l'), ('#filterRow .fbox', 'l'), ('#blkSort', 'r'), ('.blk[aria-pressed=true]', 'l'), ('.blk .sw', 'r')], 0)
         cv = await rect(pg, '#cv')
         SIZES['acc_full'] = await pg.evaluate("document.querySelector('#accInfo b').textContent")
         await shot(pg, 'withfull', cv, [], 0, 520)
@@ -96,7 +133,7 @@ async def main():
         await shot(pg, 'isolate', [cv[0] - 20, min(cv[1], ms[1]) - 10, ms[0] + ms[2] - cv[0] + 30, cv[3] + 20], [([*cv], 'l'), ('#mat .matrow[aria-pressed=true]', 'l')], 0, 1200)
         await js(pg, "document.querySelectorAll('#mat .matrow[aria-pressed=true]').forEach(r=>r.click())", 600)
         # PREVIEW: ganze Map
-        await shot(pg, 'preview', '.stage', [('#viewMode', 'l'), ('.gridchk', 'c'), ('.split-control', 'c'), ('#dimMode', 'c'), ('.seg.zoom', 'c'), ('#cv', 'c')], 0, 1200)
+        await shot(pg, 'preview', '.stage', [('#viewMode', 'l'), ('#cmpBtn', 'c'), ('.gridchk', 'c'), ('.split-control', 'c'), ('#dimMode', 'c'), ('.seg.zoom', 'c'), ('#cv', 'c')], 0, 1200)
         # TOOLS
         await shot(pg, 'tools', '.seg.erase', [('.seg.erase .dd', 'l'), ('#lasso', 'c'), ('#move', 'c'), ('#fill', 'c'), ('#eraser', 'c'), ('#pen', 'c'), ('#histBtn', 'c'), ('#undo', 'c')], 8)
         # Pen: Optionen unter der Leiste, einzelne Pixel zeichnen
@@ -147,6 +184,16 @@ async def main():
         await js(pg, "document.getElementById('zipGear').click()")
         dz = await rect(pg, '.dlsec'); zo = await rect(pg, '#zipOpts')
         await shot(pg, 'export', [dz[0], zo[1], dz[2], dz[1] + dz[3] - zo[1]], [('#fname', 'l'), ('#export', 'r'), ('#zipGear', 'r'), ('#zipOpts', 'l')], 16)
+        # COMPARE: mit einem weichen Verlaufsbild (beim Logo sähen alle Dithering-Arten gleich aus)
+        await pg.set_input_files('#file', sample()); await pg.wait_for_timeout(3500)
+        await js(pg, setpre('Standard'), 2500)
+        await js(pg, "document.getElementById('cmpBtn').click()", 800)
+        await js(pg, "document.querySelector('.cmpcat[data-cat=dithering] .cmpcatbtn').click()", 500)
+        await pg.wait_for_function("document.querySelectorAll('#cmpGrid .cmpcard').length>3 && !document.querySelector('#cmpGrid .cmpwait') && ![...document.querySelectorAll('#cmpGrid .cmpfid')].some(e=>!e.textContent)", timeout=120000)
+        await pg.mouse.move(5, 5); await pg.wait_for_timeout(400)
+        d1 = await rect(pg, '.cmpcat[data-cat=dithering]'); d4 = await rect(pg, '.cmpcat[data-cat=adjust]')
+        await shot(pg, 'comparemode', '.stage', [('#cmpBtn', 'c'), ('.cmpcat[data-cat=presets]', 'c'), ([d1[0], d1[1], d4[0] + d4[2] - d1[0], d1[3]], 'c'), ('label.cmporig', 'c'), ('.cmpsize', 'c'), ('#cmpGrid .cmpcard.cur', 'l'), ('#cmpGrid .cmpcard:nth-child(3) .cmphov', 'r')], 0, 1200)
+        await js(pg, "document.getElementById('cmpBtn').click()", 600)
         await b.close()
 
     # Vergleich mit / ohne Full blocks nebeneinander (1 | 2)

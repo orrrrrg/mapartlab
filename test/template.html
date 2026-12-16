@@ -60,13 +60,79 @@
   .presetdl input { flex: 1; min-width: 0; width: auto; }
   #presetUpName { cursor: pointer; } .presethint { font-size: 11px; color: var(--muted); margin: 2px 0 4px; }
   .ddlist.presetdd .ddopt { display: flex; align-items: center; }
-  .ddlist.presetdd .ddopt[aria-selected="true"]::before { content: "✓"; white-space: pre; padding-right: .6em; } /* gleicher Abstand wie bei den anderen Listen */
   .ddopt .pconf { margin-left: auto; padding-left: 12px; display: flex; gap: 8px; color: var(--muted); font-weight: 400; }
   .ddopt .pconf button { background: none; border: none; padding: 0; font: inherit; cursor: pointer; color: var(--ink); }
   .ddopt .pconf .pyes { color: #e06c6c; }
   .ddopt .pconf button:hover { text-decoration: underline; }
   .ddopt .pdel { margin-left: auto; padding: 0 2px 0 10px; color: var(--muted); cursor: pointer; }
   .ddopt .pdel:hover { color: var(--ink); }
+  .ddopt .padd { margin-left: auto; padding: 0 2px 0 10px; color: var(--muted); } /* «Add Preset +»: + wo sonst × steht */
+  .ddlist .ddopt[data-v="__add"] { color: var(--muted); border-top: 1px solid var(--line); margin-top: 3px; }
+  .ddlist .ddopt[data-v="__add"]:hover, .ddlist .ddopt[data-v="__add"].active { color: var(--ink); }
+  .ddlist .ddopt[data-v="__add"]::before { content: none !important; }
+  .helpcard.pmcard { width: min(400px, 100%); height: auto; max-height: 92vh; }
+  .pmbody .pmsec { display: grid; gap: 8px; }
+  .pmbody .pmgrid { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 18px; }
+  .pmbody .pmgrid .optcheck { margin: 0; font-size: 12px; }
+  .pmbody .pmgrid .optcheck:has([data-part=ui]) { grid-column: span 2; }
+  .pmbody .pmly { display: flex; align-items: center; gap: 10px; font-size: 12px; justify-content: flex-start; }
+  .pmbody .pmly .pmlbl { color: var(--ink); }
+  .pmbody .pmly .dd { width: 150px; }
+  .pmbody .presethint:empty { display: none; }
+  .pmbody .presetdl { margin-top: 0; }
+  .pmbody .dl.presetdl { width: 100%; max-width: 300px; }
+  .pmbody .dl.presetdl input { padding: 4px 0 4px 10px; font-size: 12px; }
+  .pmbody .dl.presetdl button { padding: 2px 10px; font-size: 13px; } /* schlanker als die grossen Felder */
+  .pmbody .pmfoot { display: flex; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 12px; }
+  .pmbody .pmfoot .setbtn { font-size: 12px; }
+  #pmOv.single .pmly { display: none; }
+  .pmbody { padding: 4px 18px 18px; display: grid; gap: 14px; overflow-y: auto; }
+  .pmbody .pmh3 { margin: 0 0 6px; font-size: 12px; font-weight: 400; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .pmbody .optcheck:has(input:disabled) { opacity: .35; }
+  .pmhd { margin: 2px 0 6px; }
+  .pmanage { display: grid; gap: 2px; margin-bottom: 6px; font-size: 12px; }
+  .pmanage .pmk { margin: 6px 0 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .pmanage .pmrow { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1.2fr) minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+  .pmanage .pmrow .pmn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pmanage .pmrow .pmc { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pmanage .pmrow svg, .ddopt .pedit svg { width: 13px; height: 13px; display: block; }
+  .helpcard.pmgcard { width: min(820px, 100%); }
+  .pmgcard .pmanage { font-size: 12px; }
+  .pmbody .pmfoot .setbtn + .setbtn { margin-left: 8px; } .pmbody .pmfoot #pmUpNew { margin-right: auto; }
+  .pmbody .pminc { grid-template-columns: repeat(3, auto); } .pmbody .pmlinkall { margin: 8px 0 0; font-size: 12px; }
+  #pmLySec { margin-top: 12px; }
+  .pmbody .pupfound { font-size: 12px; display: grid; gap: 3px; } .pmbody .pupfound .pmc { color: var(--muted); font-size: 11px; }
+  .ddlist .ddopt[data-v="__manage"] { color: var(--muted); } .ddlist .ddopt[data-v="__manage"]:hover, .ddlist .ddopt[data-v="__manage"].active { color: var(--ink); }
+  .ddlist .ddopt[data-v="__manage"]::before { content: none !important; }
+  .ddopt.padding-in { padding: 3px 4px; } .ddopt.padding-in { display: flex; align-items: center; } .ddopt .paddgo { flex: none; } .ddopt .padin { flex: 1 1 0; width: 0; min-width: 0; font: inherit; font-size: 12px; padding: 3px 6px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+  .ddopt .paddgo { margin-left: 4px; padding: 2px 8px; font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--line); cursor: pointer; }
+  .ddopt .pedit { margin-left: auto; padding: 0 2px 0 10px; color: var(--muted); cursor: pointer; } .ddopt .pedit:hover { color: var(--ink); }
+  .pmbody .pmlinks { display: grid; gap: 6px; }
+  .pmbody .pmlrow { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 12px; }
+  .pmbody .pmlrow select { font: inherit; font-size: 12px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); padding: 3px 4px; }
+  .pmbody .pmnote { margin: 0; font-size: 11px; color: var(--muted); }
+  .pmbody .pmlchk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; max-height: 140px; overflow-y: auto; }
+  .pmbody .pmlchk .optcheck { margin: 0; font-size: 12px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #pmOv .helpcard.pmcard, #pupOv .helpcard.pmcard { width: min(580px, 100%); } /* Preset-Fenster breiter: lange Namen ganz lesbar */
+  @media (max-width: 600px) { .pmbody .pmlrow { grid-template-columns: 1fr; gap: 4px; } .pmbody .pmlchk { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); max-height: none; } } /* Handy: Art oben, Namen ganz */
+  .pmbody .pmlrow:has(.pmlchk) { align-items: start; }
+  .pmbody .pmedbtns { display: flex; gap: 8px; margin-top: 4px; } .pmbody .pmedbtns .setbtn { white-space: nowrap; }
+  .pmbody [hidden] { display: none !important; }
+  .setbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 600px) { /* Handy: Inhalt und Verknüpfungen unter dem Namen */
+    .pmanage .pmrow { grid-template-columns: minmax(0, 1fr) auto auto auto; row-gap: 2px; }
+    .pmanage .pmrow .pmn { grid-column: 1; grid-row: 1; } .pmanage .pmrow .pmed { grid-column: 2; grid-row: 1; } .pmanage .pmrow .pmdn { grid-column: 3; grid-row: 1; } .pmanage .pmrow .pmdel { grid-column: 4; grid-row: 1; }
+    .pmanage .pmrow .pmc, .pmanage .pmrow .pmlink { grid-column: 1 / -1; white-space: normal; }
+    .pmanage .pmrow .pmlink:empty { display: none; }
+  }
+  .pmanage .pmrow button { background: none; border: none; color: var(--muted); font: inherit; cursor: pointer; padding: 0 2px; }
+  .pmanage .pmrow button:hover { color: var(--ink); }
+  .pmanage .pmrow button.sure { color: #e06c6c; }
+  .pmanage .pmempty { color: var(--muted); }
+  .pmanage .pmrow .pmlink { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); white-space: normal; min-width: 0; line-height: 1.35; }
+  .pmanage .pmrow .pmlink svg { align-self: flex-start; margin-top: 2px; }
+  .pmanage .pmrow .pmlink svg { width: 12px; height: 12px; flex: none; }
+  .pmbody .pmlinkrow { margin: 0; font-size: 12px; }
   .presetsec h2 .dd { min-width: 170px; }
   .ddopt .pparts { margin-left: 8px; color: var(--muted); font-size: 11px; }
   .sizerow .check { margin: 0 0 0 auto; }
@@ -190,7 +256,7 @@
   .lybtn { display: inline-block; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
   .ddlist.layerdd .ddopt[aria-selected="true"]::before { content: none; } /* Haken steht nach der Nummer */
   .ddlist.layerdd .lynum { display: inline-block; min-width: 2ch; text-align: right; color: var(--muted); }
-  .ddlist.layerdd .lychk { display: inline-block; width: 1.6em; text-align: center; color: var(--accent); }
+  .ddlist.layerdd .lychk { display: inline-block; width: 1.6em; text-align: center; color: var(--accent); visibility: hidden; } /* kein Haken, wie in allen Listen */
   .ddlist.layerdd .lyeye { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 18px; margin: -2px 6px -2px -4px; border-radius: 4px; color: var(--ink); cursor: pointer; }
   .ddlist.layerdd .lyeye:hover { background: var(--bg); }
   .ddlist.layerdd { user-select: none; -webkit-user-select: none; }
@@ -301,11 +367,12 @@
   .gridchk { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; margin: 0 2px 0 10px; }
   .gridchk input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .gridchk:hover { color: var(--ink); }
-  .gridchk:has(input:checked) { color: var(--ink); } /* an: hell, aus: gedimmt */
+  .gridchk:has(input:checked), .gridchk:has(input:checked):hover, .cmpbtn[aria-pressed="true"], .cmpbtn[aria-pressed="true"]:hover { color: #71c6b1; } /* an: ganzes Symbol türkis, Kasten dunkel mit grauem Rand – auch unter der Maus */
+  .cmplbl { display: none; font-size: 12px; color: var(--ink); white-space: nowrap; margin: 0 6px 0 -2px; }
+  main.cmpmode .cmplbl { display: inline; color: #71c6b1; }
   .gridchk:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
   .cmpbtn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
   .cmpbtn:hover { color: var(--ink); }
-  .cmpbtn[aria-pressed="true"] { color: var(--ink); }
   /* Compare: Raster statt Vorschau, die rechte Spalte (Size, Material, Export) macht Platz */
   main.cmpmode .rightcol { display: none; }
   main.cmpmode #wrap, main.cmpmode #toolSeg, main.cmpmode #toolOpts, main.cmpmode .exp .zoom { display: none !important; }
@@ -598,7 +665,7 @@
   .ddopt { padding: 5px 10px; border-radius: 5px; cursor: pointer; white-space: nowrap; color: var(--ink); }
   .ddopt.active { background: var(--bg); }
   .ddopt[aria-selected="true"] { font-weight: 600; }
-  .ddopt[aria-selected="true"]::before { content: "✓ "; color: var(--accent); }
+  .ddopt[aria-selected="true"]::before { content: none; } /* kein Haken: die dunklere Fläche zeigt die Wahl */
   .ddlist.platdd .ddopt[aria-selected="true"]::before { content: none; } /* Blocklisten: Auswahl erkennt man an der Farbe, kein Haken */
   .optrow output { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
   .optcheck { display: flex; gap: 8px; align-items: center; font-size: 12px; }
@@ -621,7 +688,12 @@
   .selall.second { margin-left: 12px; }
   .blocksec h2 { display: flex; align-items: center; flex-wrap: wrap; row-gap: 8px; column-gap: 4px; letter-spacing: 0; }
   .blocksec h2 .block-count { margin-inline-start: 0; }
-  .blocksec h2 .bmode { margin-inline-end: 20px; } /* rechte Kante bündig mit «Full» im Filter darunter */
+  .blocksec h2 #blockPal + .dd { min-width: 0; width: 120px; flex: none; overflow: hidden; } /* wie bei Image; langer Name: Kasten bleibt, Ende abgeschnitten */
+  .dd .ddtxt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .blocksec h2 #blockPal + .dd::after { flex: none; } .blocksec h2 #blockPal + .dd .ddlbl { display: flex; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .filterrow { flex-wrap: wrap; row-gap: 8px; } /* Blockarten oben, darunter Filter und Sortierung (wie früher) */
+  .filterrow .bmode { order: -2; margin-inline-start: 0; margin-inline-end: 0; }
+  .filterrow::before { content: ""; order: -1; flex-basis: 100%; height: 0; }
+  .filterrow > select, .filterrow > select + .dd { order: 1; margin-inline-start: auto; }
   .blocksec h2 .gear { margin-inline-start: -2px; } /* Kästchen direkt neben dem Zahnrad */
   /* Zahnrad bei BLOCKS: Einstellungen ersetzen Filter und Liste, solange sie offen sind */
   .blocksec:has(#blocksOpts[open]) #filterRow, .blocksec:has(#blocksOpts[open]) #blocks { display: none; }
@@ -774,50 +846,24 @@
 <body>
 <main>
   <div class="side pcol">
-    <section class="optsec presetsec">
-      <h2>Preset <select id="userPreset" aria-label="Preset"></select><button type="button" class="gear" data-for="presetOpts" aria-expanded="false" title="New preset" aria-label="New preset"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" fill-rule="evenodd" stroke-linejoin="round" aria-hidden="true"><path d="M5.90 2.81 L6.16 0.63 L9.84 0.63 L10.10 2.81 L11.45 3.59 L13.47 2.72 L15.31 5.91 L13.55 7.22 L13.55 8.78 L15.31 10.09 L13.47 13.28 L11.45 12.41 L10.10 13.19 L9.84 15.37 L6.16 15.37 L5.90 13.19 L4.55 12.41 L2.53 13.28 L0.69 10.09 L2.45 8.78 L2.45 7.22 L0.69 5.91 L2.53 2.72 L4.55 3.59 Z M8 4.3 a3.7 3.7 0 1 0 0.001 0 Z"/></svg></button></h2>
+    <section class="optsec presetsec" hidden>
+      <h2>Project <select id="userPreset" aria-label="Project preset"></select><button type="button" class="gear" data-for="presetOpts" aria-expanded="false" title="New preset" aria-label="New preset"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" fill-rule="evenodd" stroke-linejoin="round" aria-hidden="true"><path d="M5.90 2.81 L6.16 0.63 L9.84 0.63 L10.10 2.81 L11.45 3.59 L13.47 2.72 L15.31 5.91 L13.55 7.22 L13.55 8.78 L15.31 10.09 L13.47 13.28 L11.45 12.41 L10.10 13.19 L9.84 15.37 L6.16 15.37 L5.90 13.19 L4.55 12.41 L2.53 13.28 L0.69 10.09 L2.45 8.78 L2.45 7.22 L0.69 5.91 L2.53 2.72 L4.55 3.59 Z M8 4.3 a3.7 3.7 0 1 0 0.001 0 Z"/></svg></button></h2>
       <details class="opts" id="presetOpts">
-        <summary>New preset</summary>
+        <summary>Presets</summary>
         <div class="optbody">
-          <details class="optsub" data-sec="presetnew" open><summary class="optgroup">New preset</summary><div class="optsubbody">
-          <div class="presethint">Include the settings below</div>
-          <div class="partrow" role="group" aria-label="Settings to save">
-            <label class="optcheck"><input type="checkbox" data-part="tech" checked> Tech</label>
-            <label class="optcheck"><input type="checkbox" data-part="image" checked> Image</label>
-            <label class="optcheck"><input type="checkbox" data-part="size" checked> Size</label>
-            <label class="optcheck"><input type="checkbox" data-part="blocks" checked> Blocks</label>
-          </div>
-          <div class="lyprow"><label class="optcheck" title="Also save the general settings (theme, font, language, panels, shortcuts)"><input type="checkbox" data-part="ui" checked> General Settings</label><button type="button" class="dd" id="presetLyBtn" aria-haspopup="listbox" aria-expanded="false" title="Layers to save in the preset">No layers</button></div>
-          <div class="ddlist lymulti" id="presetLyList" hidden role="listbox" aria-multiselectable="true" aria-label="Layers to save"></div>
-          <div class="dl presetdl">
-            <input type="text" id="presetName" title="Name of the preset; the same name overwrites it" placeholder="Preset name" aria-label="Preset name" maxlength="40" spellcheck="false" autocomplete="off">
-            <button type="button" id="presetSave" disabled aria-label="Save preset" title="Save preset">+</button>
-            <button type="button" class="dlx" id="presetDown" disabled aria-label="Download preset" title="Download the chosen preset as a file (no preset chosen: all presets)">↓</button>
-          </div>
-          </div></details>
-          <details class="optsub" data-sec="presetup" open><summary class="optgroup">Upload Preset / Palette</summary><div class="optsubbody">
-          <div class="dl presetdl">
-            <input type="text" id="presetUpName" readonly tabindex="-1" placeholder="Preset, palette or profile" aria-hidden="true" title="Upload a preset file (.json), a MapartCraft palette (.txt) or a DaMapArts profile (.json / .txt)">
-            <button type="button" id="presetUp" aria-label="Upload a file" title="Upload a preset file (.json), a MapartCraft palette (.txt) or a DaMapArts profile (.json / .txt)">↑</button><input type="file" id="presetFile" accept=".json,application/json,.txt,text/plain" hidden>
-          </div>
-          <div class="dl presetdl">
-            <input type="text" id="presetLink" title="Paste a MapartCraft preset link (…/mapartcraft/?preset=…) – sets the blocks" placeholder="MapartCraft link" aria-label="MapartCraft preset link" spellcheck="false" autocomplete="off">
-            <button type="button" id="presetLinkGo" disabled aria-label="Use the link" title="Use the link – sets the blocks">↵</button>
-          </div>
-          </div></details>
-          <button type="button" class="setbtn" id="presetRestore" style="margin-top:10px" title="Only the presets that come with the page (Flat Carpet, Piston Clear, Staircase, Color Suppression) – your own presets are deleted">Restore default presets</button>
         </div>
       </details>
     </section>
     <section class="optsec techsec">
-      <h2>Tech <select id="techMode" aria-label="Mode" title="Flat: everything on one level. Staircase: blocks go up and down for lighter and darker shades">
-        <option value="flat">Flat</option>
-        <option value="stairs">Staircase</option>
-        <option value="suppress">Color Suppression</option>
-      </select><button type="button" class="gear" data-for="techOpts" aria-expanded="false" title="Customize" aria-label="Customize"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" fill-rule="evenodd" stroke-linejoin="round" aria-hidden="true"><path d="M5.90 2.81 L6.16 0.63 L9.84 0.63 L10.10 2.81 L11.45 3.59 L13.47 2.72 L15.31 5.91 L13.55 7.22 L13.55 8.78 L15.31 10.09 L13.47 13.28 L11.45 12.41 L10.10 13.19 L9.84 15.37 L6.16 15.37 L5.90 13.19 L4.55 12.41 L2.53 13.28 L0.69 10.09 L2.45 8.78 L2.45 7.22 L0.69 5.91 L2.53 2.72 L4.55 3.59 Z M8 4.3 a3.7 3.7 0 1 0 0.001 0 Z"/></svg></button></h2>
+      <h2>Tech <select id="techPreset" aria-label="Tech preset" title="Tech presets – Flat, Flat Carpet, Piston Clear, Staircase, Color Suppression and your own"></select><button type="button" class="gear" data-for="techOpts" aria-expanded="false" title="Customize" aria-label="Customize"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" fill-rule="evenodd" stroke-linejoin="round" aria-hidden="true"><path d="M5.90 2.81 L6.16 0.63 L9.84 0.63 L10.10 2.81 L11.45 3.59 L13.47 2.72 L15.31 5.91 L13.55 7.22 L13.55 8.78 L15.31 10.09 L13.47 13.28 L11.45 12.41 L10.10 13.19 L9.84 15.37 L6.16 15.37 L5.90 13.19 L4.55 12.41 L2.53 13.28 L0.69 10.09 L2.45 8.78 L2.45 7.22 L0.69 5.91 L2.53 2.72 L4.55 3.59 Z M8 4.3 a3.7 3.7 0 1 0 0.001 0 Z"/></svg></button></h2>
       <details class="opts" id="techOpts">
         <summary>Customize</summary>
         <div class="optbody">
+          <label class="optrow" id="modeRow" title="Flat: everything on one level. Staircase: blocks go up and down for lighter and darker shades. Color Suppression: two flat layers"><span>Mode</span><select id="techMode" aria-label="Mode" title="Flat: everything on one level. Staircase: blocks go up and down for lighter and darker shades">
+        <option value="flat">Flat</option>
+        <option value="stairs">Staircase</option>
+        <option value="suppress">Color Suppression</option>
+      </select></label>
           <label class="optrow" id="platRow" title="Ground under the map art – holes show it, and carpets and plates stand on it"><span>Surface</span><select id="platform"></select></label>
           <label class="optrow" id="stairRow" title="Staircase type: Classic = 1-block steps, Valley = as low as possible, Upwards / Downwards = 2 shades, Full light / dark = 1 shade" hidden><span>Type</span><select id="stairType">
             <option value="classic">Classic</option><option value="valley">Valley</option><option value="upwards">Upwards</option>
@@ -926,7 +972,7 @@
       </details>
     </section>
     <section class="blocksec">
-      <h2>Blocks<span class="block-count" id="blockCount" aria-live="polite"></span><span class="bmode" id="blockMode" role="group" aria-label="Block types"><button type="button" class="bmbox" id="bmCarpet" aria-pressed="true" title="Select carpets"></button><button type="button" class="bmbox" id="bmPiston" aria-pressed="true" title="Select piston clear (without carpets)"></button><button type="button" class="bmbox" id="bmFull" aria-pressed="true" title="Select full blocks"></button></span><button type="button" class="gear" data-for="blocksOpts" aria-expanded="false" title="Minecraft version and the block for each colour" aria-label="Block settings"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" fill-rule="evenodd" stroke-linejoin="round" aria-hidden="true"><path d="M5.90 2.81 L6.16 0.63 L9.84 0.63 L10.10 2.81 L11.45 3.59 L13.47 2.72 L15.31 5.91 L13.55 7.22 L13.55 8.78 L15.31 10.09 L13.47 13.28 L11.45 12.41 L10.10 13.19 L9.84 15.37 L6.16 15.37 L5.90 13.19 L4.55 12.41 L2.53 13.28 L0.69 10.09 L2.45 8.78 L2.45 7.22 L0.69 5.91 L2.53 2.72 L4.55 3.59 Z M8 4.3 a3.7 3.7 0 1 0 0.001 0 Z"/></svg></button></h2>
+      <h2>Blocks<span class="block-count" id="blockCount" aria-live="polite"></span><select id="blockPal" aria-label="Palette" title="Palette presets – Universal, Carpets, Full Blocks, Piston Clear, Color Suppression and your own"></select><button type="button" class="gear" data-for="blocksOpts" aria-expanded="false" title="Minecraft version and the block for each colour" aria-label="Block settings"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" fill-rule="evenodd" stroke-linejoin="round" aria-hidden="true"><path d="M5.90 2.81 L6.16 0.63 L9.84 0.63 L10.10 2.81 L11.45 3.59 L13.47 2.72 L15.31 5.91 L13.55 7.22 L13.55 8.78 L15.31 10.09 L13.47 13.28 L11.45 12.41 L10.10 13.19 L9.84 15.37 L6.16 15.37 L5.90 13.19 L4.55 12.41 L2.53 13.28 L0.69 10.09 L2.45 8.78 L2.45 7.22 L0.69 5.91 L2.53 2.72 L4.55 3.59 Z M8 4.3 a3.7 3.7 0 1 0 0.001 0 Z"/></svg></button></h2>
       <details class="opts" id="blocksOpts">
         <summary>Customize</summary>
         <div class="optbody blkcfg">
@@ -936,7 +982,7 @@
           <div class="optfoot"><span></span><button type="button" id="blkreset" title="All blocks back to the default choice and selection">Reset</button></div>
         </div>
       </details>
-      <div class="filterrow" id="filterRow" role="group" aria-label="Filter"><button type="button" class="fbox" data-f="c" aria-pressed="false" title="Filter carpets">Carpet</button><button type="button" class="fbox" data-f="p" aria-pressed="false" title="Filter piston clear (without carpets)">Piston</button><button type="button" class="fbox" data-f="f" aria-pressed="false" title="Filter full blocks">Full</button><select class="split" id="blkSort" style="margin-left:auto" title="Sort: by colour, by rank or by amount (Items, Stacks, Dubs)" aria-label="Sort blocks"><option value="color">Color</option><option value="rank">Rank</option><option value="items">Items</option><option value="stacks">Stacks</option><option value="dubs">Dubs</option></select></div>
+      <div class="filterrow" id="filterRow" role="group" aria-label="Filter"><span class="bmode" id="blockMode" role="group" aria-label="Block types"><button type="button" class="bmbox" id="bmCarpet" aria-pressed="true" title="Select carpets"></button><button type="button" class="bmbox" id="bmPiston" aria-pressed="true" title="Select piston clear (without carpets)"></button><button type="button" class="bmbox" id="bmFull" aria-pressed="true" title="Select full blocks"></button></span><button type="button" class="fbox" data-f="c" aria-pressed="false" title="Filter carpets">Carpet</button><button type="button" class="fbox" data-f="p" aria-pressed="false" title="Filter piston clear (without carpets)">Piston</button><button type="button" class="fbox" data-f="f" aria-pressed="false" title="Filter full blocks">Full</button><select class="split" id="blkSort" style="margin-left:auto" title="Sort: by colour, by rank or by amount (Items, Stacks, Dubs)" aria-label="Sort blocks"><option value="color">Color</option><option value="rank">Rank</option><option value="items">Items</option><option value="stacks">Stacks</option><option value="dubs">Dubs</option></select></div>
       
       <div class="blocks" id="blocks" role="group" aria-label="Blocks"></div>
     </section>
@@ -946,9 +992,10 @@
       <div class="tools">
         <button type="button" class="helpbtn icon" id="openBtn" title="Load a picture – or drop one on the preview (⌘O / Ctrl+O). Settings and drawn layers stay" aria-label="Load a picture"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M14 5.5H3.5V19.5H18.5V12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M19 1.5v7M15.5 5h7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.6" cy="10" r="1.4" fill="currentColor"/><path d="M6 17l2.6-4.3 1.4 2.3 2.6-4.8 3.6 6.8z" fill="currentColor"/></svg></button><button type="button" class="helpbtn icon" id="trashBtn" title="Delete the whole project (asks first)" aria-label="Delete project"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6h17M9 6V3.5h6V6M5.5 6l1 14.5h11l1-14.5M10 10.5v6M14 10.5v6"/></svg></button><button type="button" class="helpbtn icon" id="setBtn" title="General settings (,)" aria-label="General settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" class="helpbtn icon" id="helpBtn" title="Quick guide (?)" aria-label="Quick guide" aria-haspopup="dialog">?</button>
         <button type="button" class="switch" id="viewMode" title="Switch between Mapart and Original (M)"></button>
-        <button type="button" class="cmpbtn" id="cmpBtn" aria-pressed="false" aria-label="Compare" title="Compare: presets, dithering and colours side by side – click a result to use it"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4L20 20H4z" fill="currentColor"/></svg></button>
+        <button type="button" class="cmpbtn" id="cmpBtn" aria-pressed="false" aria-label="Compare" title="Compare: presets, dithering and colours side by side – click a result to use it"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path class="ifr" d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 5L19 19H5z" fill="currentColor"/></svg></button>
+        <span class="cmplbl" aria-hidden="true">Compare Mode</span>
         <div class="cmpcats" role="group" aria-label="What to compare">
-          <span class="cmpcat" data-cat="presets"><button type="button" class="cmpcatbtn" aria-pressed="false" title="Image presets and general presets">Presets</button><button type="button" class="cmpedit" aria-label="Choose which presets" title="Choose which ones">▾</button></span>
+          <span class="cmpcat" data-cat="presets"><button type="button" class="cmpcatbtn" aria-pressed="false" title="Image, tech and block palette presets">Presets</button><button type="button" class="cmpedit" aria-label="Choose which presets" title="Choose which ones">▾</button></span>
           <span class="cmpgap"></span>
           <span class="cmpcat" data-cat="dithering"><button type="button" class="cmpcatbtn" aria-pressed="false" title="Dithering methods">Dithering</button><button type="button" class="cmpedit" aria-label="Choose which dithering" title="Choose which ones">▾</button></span>
           <span class="cmpcat" data-cat="strength"><button type="button" class="cmpcatbtn" aria-pressed="false" title="Dithering strength">Strength</button><button type="button" class="cmpedit" aria-label="Choose which strength" title="Choose which ones">▾</button></span>
@@ -959,7 +1006,7 @@
           <div class="cmppop" id="cmpPop" hidden></div>
         </div>
         <div class="cmpmeta"><span class="cmpsize"><button type="button" class="cmpzoom" id="cmpZoomOut" aria-label="Smaller pictures" title="Smaller pictures">−</button><button type="button" class="cmpzoom" id="cmpZoomIn" aria-label="Larger pictures" title="Larger pictures">+</button></span></div>
-        <label class="gridchk" title="Grid: map borders (G)"><input type="checkbox" id="grid" aria-label="Grid"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 4h16v16H4zM12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></label>
+        <label class="gridchk" title="Grid: map borders (G)"><input type="checkbox" id="grid" aria-label="Grid"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path class="ifr" d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></label>
         <label class="split-control">Split
           <select class="split" id="split" title="Show one map on its own (X.Z like the file names)" disabled><option value="all">All</option></select>
         </label>
@@ -991,6 +1038,49 @@
       </div>
     </div>
     <div class="canvaswrap" id="wrap"><button type="button" class="pick" id="empty" aria-label="Drop an image here or click to choose one">Drop image here</button><canvas id="cv" hidden></canvas><canvas id="cvz" hidden aria-hidden="true"></canvas><canvas id="isoStage" hidden aria-label="3D preview"></canvas><div class="brushbox" id="brushbox" hidden></div><div class="xfbox" id="xfBox" hidden><span class="plh" data-h="nw"></span><span class="plh" data-h="ne"></span><span class="plh" data-h="sw"></span><span class="plh" data-h="se"></span><span class="plh mid" data-h="n"></span><span class="plh mid" data-h="s"></span><span class="plh mid" data-h="e"></span><span class="plh mid" data-h="w"></span></div><div class="loupe" id="loupe" hidden><div class="pz"></div><span></span></div><div class="placeov" id="placeOv" hidden><div class="placebox" id="placeBox"><img alt="" draggable="false"><span class="plh" data-h="nw"></span><span class="plh" data-h="ne"></span><span class="plh" data-h="sw"></span><span class="plh" data-h="se"></span></div></div><div class="placebar" id="placeBar" hidden><span class="plname"></span><span class="plsize"></span><button type="button" id="placeFit" title="Fit into the map">Fit</button><button type="button" id="placeCancel" title="Cancel (Esc)">Cancel</button><button type="button" id="placeOk" class="plok" title="Place the image here (Enter)">Place</button></div>
+<div class="helpov" id="pmOv" hidden role="dialog" aria-modal="true" aria-labelledby="pmTitle"><div class="helpcard pmcard">
+  <div class="hhead"><h2 id="pmTitle">Add preset</h2><button type="button" class="helpx" id="pmX" aria-label="Close">×</button></div>
+  <div class="pmbody">
+          <div class="pmsec" id="pmNew">
+          <h3 class="pmh3">Name</h3>
+          <div class="dl presetdl pmname">
+            <input type="text" id="presetName" title="Name of the preset; the same name overwrites it" placeholder="Preset name" aria-label="Preset name" maxlength="40" spellcheck="false" autocomplete="off">
+            <button type="button" id="presetSave" disabled aria-label="Save preset" title="Save preset">+</button>
+          </div>
+          <div class="presethint"></div>
+          <div id="pmIncSec" hidden><h3 class="pmh3">Save</h3>
+          <div class="pmgrid pminc"><label class="optcheck"><input type="checkbox" data-inc="tech" checked> Tech</label><label class="optcheck"><input type="checkbox" data-inc="image" checked> Image</label><label class="optcheck"><input type="checkbox" data-inc="blocks" checked> Blocks</label></div>
+          <div id="pmLySec" hidden><h3 class="pmh3">Layers</h3><div class="pmlchk" id="pmLyList"></div></div>
+</div>
+          <div id="pmLinkSec"><h3 class="pmh3">Linked presets</h3>
+          <div class="pmlinks" id="pmLinks"></div>
+          </div>
+          <div class="pmedbtns" id="pmEdBtns" hidden><button type="button" class="setbtn" id="pmRestore" disabled title="Undo the changes made since this window was opened">Restore</button></div>
+          </div>
+  </div>
+</div></div>
+<div class="helpov" id="pupOv" hidden role="dialog" aria-modal="true" aria-labelledby="pupTitle"><div class="helpcard pmcard pupcard">
+  <div class="hhead"><h2 id="pupTitle">Upload presets</h2><button type="button" class="helpx" id="pupX" aria-label="Close">×</button></div>
+  <div class="pmbody">
+          <div class="pmsec" id="pupFile"><p class="pmnote">Preset files (.json) from MapartLab – linked presets come along. Palettes go to Blocks: a MapartCraft palette (.txt) or link, or a DaMapArts profile.</p>
+          <div class="dl presetdl">
+            <input type="text" id="presetUpName" readonly tabindex="-1" placeholder="Preset, palette or profile" aria-hidden="true" title="Upload a preset file (.json), a MapartCraft palette (.txt) or a DaMapArts profile (.json / .txt)">
+            <button type="button" id="presetUp" aria-label="Upload a file" title="Upload a preset file (.json), a MapartCraft palette (.txt) or a DaMapArts profile (.json / .txt)">↑</button><input type="file" id="presetFile" accept=".json,application/json,.txt,text/plain" hidden>
+          </div>
+          <div class="dl presetdl" id="pupLinkRow">
+            <input type="text" id="presetLink" title="Paste a MapartCraft preset link (…/mapartcraft/?preset=…) – sets the blocks" placeholder="MapartCraft link" aria-label="MapartCraft preset link" spellcheck="false" autocomplete="off">
+            <button type="button" id="presetLinkGo" disabled aria-label="Use the link" title="Use the link – sets the blocks">↵</button>
+          </div>
+          </div>
+  </div>
+</div></div>
+<div class="helpov" id="pmgOv" hidden role="dialog" aria-modal="true" aria-labelledby="pmgTitle"><div class="helpcard pmcard pmgcard">
+  <div class="hhead"><h2 id="pmgTitle">Manage presets</h2><button type="button" class="helpx" id="pmgX" aria-label="Close">×</button></div>
+  <div class="pmbody">
+    <div class="pmanage" id="presetManage"></div>
+    <div class="pmfoot"><button type="button" class="setbtn pmaddbtn" id="pmAddNew" title="Save the current tech, image and block settings as new presets">Add preset +</button><button type="button" class="setbtn" id="pmUpNew" title="Upload presets (.json) – for Blocks also MapartCraft palettes, links and DaMapArts profiles">Upload ↑</button><button type="button" class="setbtn" id="presetRestore" title="The tech presets, the palettes Universal, Carpets, Full Blocks, Piston Clear, Color Suppression and the image styles come back as new – your own presets stay">Restore default presets</button><button type="button" class="setbtn" id="presetDown" title="Download all presets as one file">↓ Download all presets</button></div>
+  </div>
+</div></div>
 <div class="helpov" id="setOv" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle"><div class="helpcard setcard">
   <div class="hhead"><h2 id="setTitle">General settings</h2><button type="button" class="helpx" id="setX" aria-label="Close">×</button></div>
   <div class="setbody"><div class="setcol">
@@ -1202,8 +1292,9 @@ function applyPlatform(key) {
   const selKey = (b) => (b.platform ? 'minecraft:mud' : b.slot ? `slot:${b.slot}` : `minecraft:${b.defId}`);
   const inList = (list, b) => list.includes(selKey(b)) || (!b.platform && list.includes(`minecraft:${b.defId}`)); // alte Listen: Blocknamen
   // Tech: Bauweise (Flat oder Staircase-Art) und Plattformblock; bleibt bei neuem Bild erhalten
-  const TECH_DEFAULTS = { mode: 'flat', stairType: 'classic', platform: 'none', noobline: 'none', support: 'netherrack', where: 'none', glass: false, suppress: false, cspType: 'crubtech', cspGap: 5, cspDir: 'east_to_west', cspWater: false, cspSep: true, cspFillShow: true };
+  const TECH_DEFAULTS = { mode: 'flat', stairType: 'classic', platform: 'ocean', noobline: 'none', support: 'netherrack', where: 'none', glass: false, suppress: false, cspType: 'crubtech', cspGap: 5, cspDir: 'east_to_west', cspWater: false, cspSep: true, cspFillShow: true };
   const tech = { ...TECH_DEFAULTS };
+  let firstVisit = false; try { firstVisit = localStorage.getItem('mapart-tech') === null; } catch (e) { /* ignorieren */ } // erster Besuch: Standard-Presets anwenden
   try { Object.assign(tech, JSON.parse(localStorage.getItem('mapart-tech') || '{}')); } catch (e) { /* ignorieren */ }
   if (!tech.noobV2) { if (tech.noobline === 'mirror') tech.noobline = 'none'; tech.noobV2 = true; } // neuer Standard: Noobline none
   if (!tech.surfV2) { if (tech.platform === 'mud') tech.platform = 'none'; tech.surfV2 = true; } // neuer Standard: Surface none
@@ -1340,13 +1431,15 @@ function applyPlatform(key) {
     const ms = JSON.parse(localStorage.getItem('mapart-split-modesel') || 'null');
     if (ms) for (const k in ms) { const m = LEGACY[k] || k; if (MODES.includes(m) && Array.isArray(ms[k])) modeSel[m] = BLOCKS.map((b) => inList(ms[k], b)); }
   } catch (e) { /* ignorieren */ }
-  // Beim Öffnen steht der Schalter immer auf «Piston + Full»
+  // Gewählte Blockarten (Palette) bleiben beim Neuladen – sonst passt die Palette danach nicht mehr
+  try { const um = localStorage.getItem('mapart-split-usermode'); if (um !== null && (um === '' || MODES.includes(um))) userMode = um; } catch (e) { /* ignorieren */ }
   modeSel.cpf.forEach((v, i) => { enabled[i] = manual[i] = v; });
   function saveCustom() {
     linkDrop();
     try {
       const nb = (sel) => BLOCKS.filter((b, i) => sel[i]).map(selKey);
       localStorage.setItem('mapart-split-modesel', JSON.stringify(Object.fromEntries(MODES.map((m) => [m, nb(modeSel[m])]))));
+      localStorage.setItem('mapart-split-usermode', userMode);
     } catch (e) { /* ignorieren */ }
   }
   const smartBlocks = false; // Smart-Blockauswahl ist im UI nicht mehr wählbar
@@ -1707,7 +1800,7 @@ function applyPlatform(key) {
   let isPresetFile = () => false, importPresetFile = () => {};
   // Anleitung: Reiter oben, je Kategorie Bilder der Bedienelemente mit Nummern und kurzen Erklärungen
   const HELP_ABOUT = "<div class=\"habout\"><h3>MapartLab</h3><p>A map art studio for Minecraft Java: turn a picture into map art, edit it block by block and download one NBT / Litematica / map file per map.</p><h4>Credits</h4><ul><li><b>MapartCraft</b> by rebane2001 \u2013 the idea, colour data, staircasing and support logic, dithering and many features here come from it. <a href=\"https://github.com/rebane2001/mapartcraft\" target=\"_blank\" rel=\"noopener\">github.com/rebane2001/mapartcraft</a></li><li><b>MapartCraft Local Studio</b> by AxopupelBruh (based on mike2b2t\u2019s MapartCraft fork) \u2013 the fork with scaling, cleanup and palette tools. <a href=\"https://axopupelbruh.github.io/mapartcraft/\" target=\"_blank\" rel=\"noopener\">axopupelbruh.github.io/mapartcraft</a></li><li><b>PNG-to-NBT</b> by EvModder \u2013 the Color Suppression NBT generator, built in (CC BY-NC-SA 4.0). <a href=\"https://github.com/EvModder/PNG-to-NBT\" target=\"_blank\" rel=\"noopener\">github.com/EvModder/PNG-to-NBT</a></li><li><b>CrubTech</b> by crubleigh \u2013 the 2-layer Color Suppression platform; thanks also to Kades__ and DividedByZer0 for the suppression research and guides.</li><li><b>DaMapArts</b> by iiroak \u2013 the base of this page (block lists, versions, textures). <a href=\"https://github.com/iiroak/DaMapArts\" target=\"_blank\" rel=\"noopener\">github.com/iiroak/DaMapArts</a></li></ul><p>Thank you to everyone who built these tools and the 2b2t map art community.</p><p class=\"hsign\">- orrrg</p><h4>License</h4><p>Free and open source under the GNU GPL-3.0, like MapartCraft and DaMapArts. The built-in PNG-to-NBT generator (assets/png2nbt.js) keeps its own license, CC BY-NC-SA 4.0. Block textures and icons \u00a9 Mojang Studios.</p><p class=\"hdisc\">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p></div>";
-  const HELP = [["START", [[["start", 150, 46], ["Load a picture (⌘O) – or drop one on the map; your settings stay, only the picture is swapped", "Delete the whole project (asks first) – everything goes back to the defaults or your preset", "General settings (,): design, font, language, which boxes to show, shortcuts", "This guide (?)"]], [["overview", 600, 363], ["PRESET: your saved settings", "TECH: flat, staircase or color suppression, ground, noobline", "IMAGE: how the picture is turned into blocks", "BLOCKS: which blocks may be used", "Tool bar: layers and tools", "The map – draw on it, move over it to see each block", "SIZE: how many maps", "Palette accuracy: how close the map art comes to the picture", "MATERIAL: what you need", "Download the ZIP"]]], ["No picture needed: the empty map is ready – just draw on it.", "A new picture only swaps the picture – your settings and drawn layers stay. Back to the defaults: the bin. A picture on its own layer: + in the layer list (TOOLS → LAYERS).", "Your work stays in the browser – it is back after a reload. The project file in the ZIP opens it anywhere.", "2D / 3D (next to Split): 3D shows the map at an angle – with platform, support and noobline. Split shows one map, the arrow goes back to all maps. Zoom with + / − or the mouse wheel, drag to move. MATERIAL works there too: click to show only that block, move over it to see it alone.", "Shortcuts for everything: see the tab KEYS.", "The gear next to the bin: dark or light design, Pixel or Readable font, font colour, language (English, Español, Français, Русский, 中文), show or hide Palette accuracy, choose the backgrounds, change shortcuts."]], ["PRESET", [[["preset", 340, 419], ["Saved presets – “none” = the defaults", "Open the preset settings", "New preset – settings to keep: Tech, Image, Size, Blocks", "General Settings: also keep theme, font, language, shown boxes and shortcuts · the box next to it: which layers to keep (No layers / a layer name / Multiple Layers)", "Name of the new preset (the same name overwrites)", "Save it", "Download the chosen preset as a file – named like the preset (no preset chosen: all presets)", "Upload: a preset file (.json), a MapartCraft palette (.txt) or a DaMapArts profile (.json / .txt) – palettes and profiles set the blocks", "Upload: paste a MapartCraft preset link, then ↵ (or Enter) – sets the blocks; the link goes away when you change blocks again", "Restore default presets: only the presets that come with the page – your own are deleted"]], [["preset2", 340, 484], ["Layers box", "“No layers” = default", "Tick any layer: drawn lines, a frame, a signature, a placed picture …"]]], ["A preset is applied when you pick it, to every new picture and after deleting the project – with its layers.", "Changing a setting clears the preset name: you are on your own settings again. Drawing on preset layers does not.", "Four presets come with the page: “Flat Carpet” (flat on ocean with a glass platform, carpets only), “Piston Clear” (flat on a mud platform, carpets and piston-clear blocks only), “Staircase” (full blocks only, like wool, concrete and terracotta – no support needed) and “Color Suppression” (CrubTech). All without noobline. Delete them with × if you don’t need them.", "Blocks from other sites – they set the block settings (one block per colour, all others “none”) and the chosen blocks: MapartCraft palette (.txt from “Save palette”, it holds the preset link; without a link only the colours are taken), a MapartCraft preset link pasted into the field below the preset name (Enter or ↵), or a DaMapArts profile (.json or the Base64 .txt from its profile export – only the blocks are used). PNG-to-NBT links can’t be read: they only store positions in its block list, which change with its updates.", "Keep it: save a preset with Blocks afterwards.", "Restore default presets (at the bottom of the preset settings) goes back to Flat Carpet, Piston Clear, Staircase and Color Suppression – your own presets are deleted (download them first to keep them).", "Idea: a preset “2b2t carpet only” with Blocks = carpets and a layer with your name in a corner."]], ["TECH", [[["tech", 340, 150], ["Flat: everything on one level – easiest to build, 1 shade per colour", "Surface: the ground under the map; holes show it", "Noobline: extra row north of each map so row 1 gets the right shade – “none” if your platform has one built in"]], [["tech2", 340, 219], ["Staircase: blocks step up and down – 3 shades, many more colours", "Type: Classic, Valley, Upwards, Downwards, Full light, Full dark", "Under: where support blocks go (none, important, all)", "Support: the block used under others (netherrack, cobblestone, mossy cobblestone …)", "Noobline, as above"]], [["tech3", 340, 304], ["Color Suppression: build 2 flat layers – the platform turns them into 1 map with 3 shades per colour", "Platform: CrubTech (fixed block list by EvModder, fixed gap and direction) or 2-Layer (your own blocks, carpets too)", "Layer gap (2-Layer): blocks between the lower and the upper layer", "Direction (2-Layer): the side from which the upper layer is removed", "Water below platform (2-Layer): water colour as real water under the platform. On CrubTech the water colour is off – the platform has no water part; you can still choose the block «water», then the NBT holds a water part to build and the map needs the late-pairs platform (3rd floor)", "3D view – Show layers: both layers as in the NBT file (off: the finished map); Show filler and glass: also the shading fillers and the glass floor / supports"]]], ["Staircase swatches show all shades as stripes. Support blocks are counted in MATERIAL.", "Color Suppression: CrubTech switches the blocks to its list, leaving Color Suppression brings your blocks back. Needs Minecraft 1.21.4 or newer. The NBT files come from PNG-to-NBT by EvModder (built in); Litematica is not made in this mode."]], ["IMAGE", [[["image", 340, 686], ["Style: Standard, Photo, Illustration, Grayscale, Pixel Art, Pop Art", "Scaling: Smooth · Pixel (hard edges, finds the pixel grid) · Lanczos", "Dithering: mixes blocks for in-between colours", "Image: brightness, contrast, saturation", "More: colour balance, palette, crop, colour matching, cleanup – a small square means something is changed", "Reset all image settings"]]], ["Hover a list entry to preview it – click to keep it.", "Simple pictures with few flat colours (like the 2b2t logo) work best with Pixel Art: hard edges, no dithering."]], ["BLOCKS", [[["blocks", 320, 400], ["Colours used / available", "Block types: Carpet · Piston-clear · Full block – click to switch a whole type on or off", "Customize: Minecraft version and the block for each colour", "Filter: only show carpets, piston-clear blocks or full blocks", "Sort and numbers: Color · Rank · Items · Stacks · Dubs", "A block: click to use it or not – dark = not used", "Colour of the block on the map"]], [["compare", 532, 260], ["With full blocks: clean red, green and blue – Palette accuracy 63.7 %", "Carpets and piston-clear only: red becomes orange, blue becomes purple, green gets lighter – 46.4 %"]], [["blocks3", 320, 330], ["Full blocks switched off", "Sort by Items: every row shows how many you need", "Dark rows show “~1'710”: about that many redstone_block would be used if you add it – click it to add just this block"]]], ["Worth it? The ~number on a dark block is the estimate if you switch it on: big number = the picture really wants this colour, small = you can skip it.", "Easy blocks for survival (2b2t): carpets and piston-clear blocks; add single full blocks only where the ~number is big.", "Blocks below the thin line are not in the picture at all.", "Reset (at the bottom of Customize): every colour back to its default block and the default selection – the Minecraft version stays."]], ["SIZE", [[["size", 300, 188], ["Width in maps – 1 map = 128 × 128 blocks", "Height in maps", "− / +: smaller or bigger, the ratio stays", "Smart: the other side follows the picture – without a picture the map stays square", "Total size in blocks and number of maps", "Palette accuracy (own box): how close the map art comes to the picture – 100 % = every pixel exact"]]], ["Up to 99 × 99 maps. Big maps are calculated in strips – 99 × 99 takes a while and needs a lot of memory.", "Smart is on by default; a preset can switch it off."]], ["MATERIALS", [[["materials", 280, 300], ["Colours in the map / chosen", "Numbers: Color · Rank · Items · Stacks · Dubs", "Click a material to show only it in the preview", "How many you need"]], [["isolate", 600, 355], ["Preview with only redstone_block – the red “2b”", "The clicked material – click again for everything, click more to combine"]]], ["Staircase: the support blocks have their own row (e.g. netherrack_support) – click it to see only the supports in 3D, together with any blocks you clicked.", "Color Suppression: extra rows from the PNG-to-NBT file – _filler (shading fillers, moss and resin), _support (glass under carpets and plates on 2-Layer), _platform (CrubTech glass floor) and _water (water part). They are counted in the background, map by map; click them to see them alone in 3D (layers).", "Clicking materials also limits the Eraser: it then only removes those blocks."]], ["PREVIEW", [[["preview", 600, 540], ["Mapart ↔ original picture (M)", "Grid (G): red lines between the maps and a frame around the whole map art", "Split: show one map on its own (X.Z like the file names)", "2D / 3D: the map at an angle, as it will stand in the world", "Zoom (+ −)", "The map: move over it to see the block, draw on it with the tools"]], [["split", 600, 540], ["Split 1.0: one of the 4 maps of a 2 × 2 map art", "Back to all maps – or click beside the map", "Only this map is shown – here the top right quarter with half of the “b”"]], [["preview3d", 600, 540], ["3D on – the switch next to Split", "Move over a map: it gets a frame – click it to open that map", "Zoom with + / − or the mouse wheel, then drag to move"]]], ["Every map is one NBT file – Split shows exactly what one file contains.", "With all maps or one map, click the map in 2D or 3D to open it; the arrow goes back to all maps.", "3D shows the platform (Surface), glass platform, support blocks and the noobline (in one map). Zoom in and the real block textures appear; carpets, plates and plants get their own shape.", "Very big map arts are simplified in 3D (only every 2nd, 3rd … block; Color Suppression layers: 2 × 2, 3 × 3 … blocks per cube) – open one map for all details.", "Color Suppression: 3D shows both layers as in the NBT file (TECH → 3D view → Show layers), with the fillers and the glass (Show filler and glass). 2D always shows the finished map.", "Erasing never touches the platform: in 3D the ground or glass platform stays under erased blocks.", "MATERIAL works in 3D too: click a block to show only it, move over it to see it alone.", "Zoom in (+) until one block is about 20 points big – also on big map arts (up to about 30 × 30 maps), so single blocks are easy to pick with the Magic Wand. Even bigger: open one map with Split.", "Zoomed in so far that the map is bigger than the preview: drag with the mouse to move it – in 2D (no tool chosen) and in 3D.", "Original shows your picture as it is. In the General settings, Original view → Pixels shows it in map pixels with the IMAGE settings instead."]], ["TOOLS", [[["tools", 371, 47], ["Layer you draw on", "Select: Lasso (L) or Magic Wand (W)", "Move & scale (V)", "Fill (F)", "Eraser (E)", "Pen (B)", "History (H)", "Undo (⌘Z)"]], [["pen", 423, 97], ["Pen: draw single pixels", "Color: only the blocks you use", "Size: slider up to 20", "… or type a size up to 128 ([ ] changes it)"]], [["select", 520, 644], ["Magic Wand: click one pixel – all touching pixels of the same block are selected (here the “b”)", "Deselect – or Esc", "Tolerance: 0 = only the same block, higher = similar colours too (Shift+click adds)"]], [["move", 450, 272], ["Corner: scale (Shift = free)", "Middle point: stretch in one direction"]], [["history", 368, 147], ["History: every step with tool, layer and colour", "Click a step to jump back to it – the undone steps stay there in grey: click one to do them again (until you change something new)", "Start: back to the very beginning, before the picture was loaded"]]], ["Single pixels: zoom in (+), Pen with size 1 – each click is one block. Move over the map to see which block is where.", "With a selection, Pen, Eraser and Fill only work inside it; Delete erases it.", "Swap one block for another: click it in MATERIAL (e.g. pink_carpet), Magic Wand on it – Tolerance 0 picks only the touching ones, higher also across gaps, 100 all of them in the map (click beside it: the empty area there) – then Fill with the new block. If that block is already in the map, it simply gets more.", "Fill: Tolerance 0 = only the same block, higher = similar colours too.", "Move: drag inside to move – what goes past the map edge is hidden, not lost. Drag it back and it is there again.", "Move on the picture layer: the frame covers the whole picture, also the parts cut off to fit the map – scale it down and nothing is missing."]], ["LAYERS", [[["layers", 202, 300], ["Eye: show or hide a layer", "The picture layer is named after the file – click any name to rename it", "× deletes a layer (in the History, Undo brings it back)", "+ on an empty layer: add a picture there – move it, resize it, Enter places it", "Drag a layer up or down to change the order"]], [["bgmenu", 288, 420], ["Any color", "Checker = the default", "Patterns and colors", "Custom: upload your own background picture"]]], ["Layer 1 is your picture; 2–10 lie on top of it. Higher layers cover lower ones.", "Draw on an empty layer to keep changes separate – hide it with the eye or delete it later without touching the picture.", "Number keys 1 … 9, 0 choose a layer. The background behind the preview is in the General settings (gear): one for the map, one for the 3D preview."]], ["EXPORT", [[["export", 312, 293], ["File name", "Download the ZIP (⌘S)", "What goes into the ZIP", "NBT, Litematica, map files, images, project file, material list"]]], ["One NBT per map, named X_Z. The project file opens the whole project again, with all layers.", "Color Suppression: the NBT files come from PNG-to-NBT by EvModder – one per map with both layers, fillers and (CrubTech) the glass floor. No Litematica in this mode."]], ["KEYS", [], [], "<h4 class=\"hk\">Everywhere (not while typing)</h4><table class=\"hkeys\"><tr><td><kbd>B</kbd></td><td>Pen</td></tr><tr><td><kbd>E</kbd></td><td>Eraser</td></tr><tr><td><kbd>F</kbd></td><td>Fill</td></tr><tr><td><kbd>V</kbd></td><td>Move &amp; scale</td></tr><tr><td><kbd>Enter</kbd></td><td>Done with Move or Fill: place it and switch the tool off</td></tr><tr><td><kbd>L</kbd></td><td>Lasso</td></tr><tr><td><kbd>W</kbd></td><td>Magic Wand</td></tr><tr><td><kbd>Delete</kbd></td><td>Erase the selection</td></tr><tr><td><kbd>Esc</kbd></td><td>Clear the selection · close a list</td></tr><tr><td><kbd>[ &nbsp; ]</kbd></td><td>Brush size smaller / bigger</td></tr><tr><td><kbd>1 … 9, 0</kbd></td><td>Choose layer 1 … 9, 10</td></tr><tr><td><kbd>H</kbd></td><td>History list</td></tr><tr><td><kbd>⌘Z / Ctrl+Z</kbd></td><td>Undo – goes back to just after the picture was loaded (further: History → Start)</td></tr><tr><td><kbd>⌘⇧Z / Ctrl+Shift+Z</kbd></td><td>Redo an undone step</td></tr><tr><td><kbd>M</kbd></td><td>Mapart ↔ Original</td></tr><tr><td><kbd>G</kbd></td><td>Grid on / off</td></tr><tr><td><kbd>+ &nbsp; −</kbd></td><td>Zoom in / out – or the mouse wheel over the map (no tool chosen)</td></tr><tr><td><kbd>⌘O / Ctrl+O</kbd></td><td>Open a picture (new project)</td></tr><tr><td><kbd>⌘S / Ctrl+S</kbd></td><td>Download the ZIP</td></tr><tr><td><kbd>?</kbd></td><td>This guide (← → turn the pages)</td></tr><tr><td><kbd>,</kbd></td><td>General settings – change all shortcuts there</td></tr></table><h4 class=\"hk\">While placing a picture on a layer</h4><table class=\"hkeys\"><tr><td><kbd>← ↑ → ↓</kbd></td><td>Move the picture (Shift = 8 blocks)</td></tr><tr><td><kbd>+ &nbsp; −</kbd></td><td>Bigger / smaller</td></tr><tr><td><kbd>Enter</kbd></td><td>Place it</td></tr><tr><td><kbd>Esc</kbd></td><td>Cancel</td></tr></table>"]];
+  const HELP = [["START", [[["start", 150, 46], ["Load a picture (⌘O) – or drop one on the map; your settings stay, only the picture is swapped", "Delete the whole project (asks first) – everything goes back to the defaults", "General settings (,): design, font, language, which boxes to show, shortcuts", "This guide (?)"]], [["overview", 600, 363], ["TECH: flat, staircase or color suppression, ground, noobline", "IMAGE: how the picture is turned into blocks", "BLOCKS: which blocks may be used", "Tool bar: layers and tools", "The map – draw on it, move over it to see each block", "SIZE: how many maps", "Palette accuracy: how close the map art comes to the picture", "MATERIAL: what you need", "Download the ZIP"]]], ["No picture needed: the empty map is ready – just draw on it.", "A new picture only swaps the picture – your settings and drawn layers stay. Back to the defaults: the bin. A picture on its own layer: + in the layer list (TOOLS → LAYERS).", "Your work stays in the browser – it is back after a reload. The project file in the ZIP opens it anywhere.", "2D / 3D (next to Split): 3D shows the map at an angle – with platform, support and noobline. Split shows one map, the arrow goes back to all maps. Zoom with + / − or the mouse wheel, drag to move. MATERIAL works there too: click to show only that block, move over it to see it alone.", "Shortcuts for everything: see the tab KEYS.", "The gear next to the bin: dark or light design, Pixel or Readable font, font colour, language (English, Español, Français, Русский, 中文), show or hide Palette accuracy, choose the backgrounds, change shortcuts."]], ["PRESETS", [[["presetlist", 347, 277], ["Tech presets – the list in TECH; IMAGE and the Palette in BLOCKS work the same", "Add Preset +: click it and type a name right there", "+ or Enter saves the current settings of this box (here: Tech) as a new preset", "Manage presets: opens the window to link, edit, upload, download and delete presets"]], [["presetmanage", 800, 642], ["All presets by kind – Tech, Image and Blocks", "What the preset contains", "What it is linked with", "✎ edit it: name and linked presets", "↓ download it – together with its linked presets", "× delete it (click again to confirm) – links to it are removed", "Add preset +: save the current settings as several linked presets at once", "Upload ↑: presets from a file – for Blocks also palettes from other sites", "Restore default presets: the tech presets, the palettes Universal, Carpets, Full Blocks, Piston Clear, Color Suppression and the image styles come back as new – your own presets stay", "Download all presets as one file"]], [["preset", 580, 238], ["Name of the new presets (the same name overwrites)", "Save them", "Which kinds to save – one preset per ticked kind (Tech, Image, Blocks), linked with each other: choosing one also sets the others", "Layers to take along, e.g. your signature – they are kept with the Image preset (or the first kind) and added again when you choose it; only here, not with Add Preset + in the lists"]], [["preset2", 580, 368], ["Rename the preset – ✓ saves", "What the preset contains", "Linked presets – tick as many as belong together; saved right away", "Restore: undo the changes made since you opened the window"]], [["presetup", 580, 184], ["Choose a file – it is recognised by itself: a preset file (.json) is imported with all its presets and links (Tech, Image, Blocks); a MapartCraft palette (.txt) or a DaMapArts profile becomes a blocks preset named after the file", "Paste a MapartCraft preset link, then ↵ (or Enter) – it is saved as the blocks preset «MapartCraft link»"]]], ["Three kinds of presets: Tech (TECH), Image (IMAGE) and Blocks (the Palette list in BLOCKS). Each list shows its own presets, so one of each can be active at once.", "Quick: Add Preset + in a list saves only that box (Tech, Image or Blocks) – no window. Linking, uploading and everything else: Manage presets (last row of every preset list).", "Linked presets: presets that belong together are linked – links work both ways, and one preset can have several. The palette Full Blocks, for example, is linked with Flat Full Block and Staircase; Color Suppression (tech) with the palette Color Suppression (TNT instead of redstone and so on). Choosing a preset also sets its linked ones; with several, the one you have now stays if it belongs to them, otherwise the first one is used. Choosing a palette without links (e.g. Universal) keeps the tech settings (Mode, Surface, Noobline …), but TECH shows “–”.", "A list shows a preset as long as its settings and the settings of its linked presets match; change something and the box shows “–”.", "Presets keep Tech, Image or Blocks – not the size or the general settings. Layers (e.g. a signature) can be taken along with Add preset + in Manage presets.", "Blocks from other sites (Upload ↑ in Manage presets): a MapartCraft palette (.txt from “Save palette”, it holds the preset link; without a link only the colours are taken), a MapartCraft preset link, or a DaMapArts profile (.json or the Base64 .txt from its profile export – only the blocks are used). They are saved as a blocks preset named after the file. PNG-to-NBT links can’t be read: they only store positions in its block list, which change with its updates."]], ["TECH", [[["tech", 340, 208], ["Tech presets: Flat Carpet (flat on ocean with a glass platform, carpets only), Flat Full Block (flat on ocean, full blocks only), Piston Clear (flat on mud, carpets and piston-clear blocks), Staircase (the default when nothing else was chosen; full blocks only), Color Suppression (CrubTech) and your own – Add Preset + saves the current tech settings. Each also sets its palette: Flat Carpet → Carpets, Flat Full Block and Staircase → Full Blocks, Piston Clear → Piston Clear, Color Suppression → Color Suppression", "Mode (in the settings): Flat – everything on one level, easiest to build, 1 shade per colour", "Surface: the ground under the map; holes show it", "Noobline: extra row north of each map so row 1 gets the right shade – “none” if your platform has one built in"]], [["tech2", 340, 253], ["Mode Staircase: blocks step up and down – 3 shades, many more colours", "Type: Classic, Valley, Upwards, Downwards, Full light, Full dark", "Under: where support blocks go (none, important, all)", "Support: the block used under others (netherrack, cobblestone, mossy cobblestone …)", "Noobline, as above"]], [["tech3", 340, 338], ["Mode Color Suppression: build 2 flat layers – the platform turns them into 1 map with 3 shades per colour", "Platform: CrubTech (fixed block list by EvModder, fixed gap and direction) or 2-Layer (your own blocks, carpets too)", "Layer gap (2-Layer): blocks between the lower and the upper layer", "Direction (2-Layer): the side from which the upper layer is removed", "Water below platform (2-Layer): water colour as real water under the platform. On CrubTech the water colour is off – the platform has no water part; you can still choose the block «water», then the NBT holds a water part to build and the map needs the late-pairs platform (3rd floor)", "3D view – Show layers: both layers as in the NBT file (off: the finished map); Show filler and glass: also the shading fillers and the glass floor / supports"]]], ["Staircase swatches show all shades as stripes. Support blocks are counted in MATERIAL.", "Color Suppression: CrubTech switches the blocks to its list, leaving Color Suppression brings your blocks back. Needs Minecraft 1.21.4 or newer. The NBT files come from PNG-to-NBT by EvModder (built in); Litematica is not made in this mode.", "Ocean surface: the holes show deep water – a very strong blue. It is only used where it clearly fits best; other blues come from blocks, so pictures with blue keep their colours."]], ["IMAGE", [[["image", 340, 686], ["Style: Standard, Photo, Illustration, Grayscale, Pixel Art, Pop Art – and your own image presets (Add Preset + at the end of the list)", "Scaling: Smooth · Pixel (hard edges, finds the pixel grid) · Lanczos", "Dithering: mixes blocks for in-between colours", "Image: brightness, contrast, saturation", "More: colour balance, palette, crop, colour matching, cleanup – a small square means something is changed", "Reset all image settings"]]], ["Hover a list entry to preview it – click to keep it.", "Simple pictures with few flat colours (like the 2b2t logo) work best with Pixel Art: hard edges, no dithering."]], ["BLOCKS", [[["blocks", 320, 400], ["Colours used / available", "Palette: your palette presets – Universal (all blocks), Carpets, Full Blocks, Piston Clear, Color Suppression and your own (Add Preset + and Manage presets at the end of the list)", "Customize: Minecraft version and the block for each colour", "Block types: Carpet · Piston-clear · Full block – click to switch a whole type on or off", "Filter: only show carpets, piston-clear blocks or full blocks", "Sort and numbers: Color · Rank · Items · Stacks · Dubs", "A block: click to use it or not – dark = not used", "Colour of the block on the map"]], [["compare", 532, 260], ["With full blocks: clean red, green and blue – Palette accuracy 63.7 %", "Carpets and piston-clear only: red becomes orange, blue becomes purple, green gets lighter – 46.4 %"]], [["blocks3", 320, 330], ["Full blocks switched off", "Sort by Items: every row shows how many you need", "Dark rows show “~1'710”: about that many redstone_block would be used if you add it – click it to add just this block"]]], ["Worth it? The ~number on a dark block is the estimate if you switch it on: big number = the picture really wants this colour, small = you can skip it.", "Easy blocks for survival (2b2t): carpets and piston-clear blocks; add single full blocks only where the ~number is big.", "Blocks below the thin line are not in the picture at all.", "Reset (at the bottom of Customize): every colour back to its default block and the default selection – the Minecraft version stays."]], ["SIZE", [[["size", 300, 188], ["Width in maps – 1 map = 128 × 128 blocks", "Height in maps", "− / +: smaller or bigger, the ratio stays", "Smart: the other side follows the picture – without a picture the map stays square", "Total size in blocks and number of maps", "Palette accuracy (own box): how close the map art comes to the picture – 100 % = every pixel exact"]]], ["Up to 99 × 99 maps. Big maps are calculated in strips – 99 × 99 takes a while and needs a lot of memory.", "Smart is on by default."]], ["MATERIALS", [[["materials", 280, 300], ["Colours in the map / chosen", "Numbers: Color · Rank · Items · Stacks · Dubs", "Click a material to show only it in the preview", "How many you need"]], [["isolate", 600, 355], ["Preview with only redstone_block – the red “2b”", "The clicked material – click again for everything, click more to combine"]]], ["Staircase: the support blocks have their own row (e.g. netherrack_support) – click it to see only the supports in 3D, together with any blocks you clicked.", "Color Suppression: extra rows from the PNG-to-NBT file – _filler (shading fillers, moss and resin), _support (glass under carpets and plates on 2-Layer), _platform (CrubTech glass floor) and _water (water part). They are counted in the background, map by map; click them to see them alone in 3D (layers).", "Clicking materials also limits the Eraser: it then only removes those blocks."]], ["PREVIEW", [[["preview", 600, 540], ["Mapart ↔ original picture (M)", "Compare mode: results side by side – see COMPARE", "Grid (G): red lines between the maps and a frame around the whole map art", "Split: show one map on its own (X.Z like the file names)", "2D / 3D: the map at an angle, as it will stand in the world", "Zoom (+ −)", "The map: move over it to see the block, draw on it with the tools"]], [["split", 600, 540], ["Split 1.0: one of the 4 maps of a 2 × 2 map art", "Back to all maps – or click beside the map", "Only this map is shown – here the top right quarter with half of the “b”"]], [["preview3d", 600, 540], ["3D on – the switch next to Split", "Move over a map: it gets a frame – click it to open that map", "Zoom with + / − or the mouse wheel, then drag to move"]]], ["Every map is one NBT file – Split shows exactly what one file contains.", "With all maps or one map, click the map in 2D or 3D to open it; the arrow goes back to all maps.", "3D shows the platform (Surface), glass platform, support blocks and the noobline (in one map). Zoom in and the real block textures appear; carpets, plates and plants get their own shape.", "Very big map arts are simplified in 3D (only every 2nd, 3rd … block; Color Suppression layers: 2 × 2, 3 × 3 … blocks per cube) – open one map for all details.", "Color Suppression: 3D shows both layers as in the NBT file (TECH → 3D view → Show layers), with the fillers and the glass (Show filler and glass). 2D always shows the finished map.", "Erasing never touches the platform: in 3D the ground or glass platform stays under erased blocks.", "MATERIAL works in 3D too: click a block to show only it, move over it to see it alone.", "Zoom in (+) until one block is about 20 points big – also on big map arts (up to about 30 × 30 maps), so single blocks are easy to pick with the Magic Wand. Even bigger: open one map with Split.", "Zoomed in so far that the map is bigger than the preview: drag with the mouse to move it – in 2D (no tool chosen) and in 3D.", "Original shows your picture as it is. In the General settings, Original view → Pixels shows it in map pixels with the IMAGE settings instead."]], ["COMPARE", [[["comparemode", 600, 438], ["Compare mode on / off – the preview becomes a grid of results", "Presets: image, tech and block palette presets (▾ chooses which)", "Dithering, Strength, Colour, Adjust – one category at a time with all its variations", "Original: show the original picture as the first card", "− / +: smaller or larger pictures", "Green border: what is used now – click another picture to use it", "Accuracy and name of each picture"]]], ["Pick one variation per category, then go on to the next – e.g. Dithering, then Strength, Colour and Adjust. You can switch back and forth at any time.", "Accuracy: how close the result looks to your picture from a little distance (both are blurred slightly and compared with CIEDE2000). 100 % would be identical. Palette accuracy on the right is a different, stricter value.", "Adjust keeps its steps while it is open; open it again to fine-tune from the new values.", "Strength has no effect when Dithering is None.", "Up to 3 × 3 maps the pictures have their real size; bigger map arts are shown smaller so the results come quickly.", "Size, Material and Export are hidden in compare mode – click the compare icon or the Mapart switch to go back."]], ["TOOLS", [[["tools", 371, 47], ["Layer you draw on", "Select: Lasso (L) or Magic Wand (W)", "Move & scale (V)", "Fill (F)", "Eraser (E)", "Pen (B)", "History (H)", "Undo (⌘Z)"]], [["pen", 423, 97], ["Pen: draw single pixels", "Color: only the blocks you use", "Size: slider up to 20", "… or type a size up to 128 ([ ] changes it)"]], [["select", 520, 644], ["Magic Wand: click one pixel – all touching pixels of the same block are selected (here the “b”)", "Deselect – or Esc", "Tolerance: 0 = only the same block, higher = similar colours too (Shift+click adds)"]], [["move", 450, 272], ["Corner: scale (Shift = free)", "Middle point: stretch in one direction"]], [["history", 368, 147], ["History: every step with tool, layer and colour", "Click a step to jump back to it – the undone steps stay there in grey: click one to do them again (until you change something new)", "Start: back to the very beginning, before the picture was loaded"]]], ["Single pixels: zoom in (+), Pen with size 1 – each click is one block. Move over the map to see which block is where.", "With a selection, Pen, Eraser and Fill only work inside it; Delete erases it.", "Swap one block for another: click it in MATERIAL (e.g. pink_carpet), Magic Wand on it – Tolerance 0 picks only the touching ones, higher also across gaps, 100 all of them in the map (click beside it: the empty area there) – then Fill with the new block. If that block is already in the map, it simply gets more.", "Fill: Tolerance 0 = only the same block, higher = similar colours too.", "Move: drag inside to move – what goes past the map edge is hidden, not lost. Drag it back and it is there again.", "Move on the picture layer: the frame covers the whole picture, also the parts cut off to fit the map – scale it down and nothing is missing."]], ["LAYERS", [[["layers", 202, 300], ["Eye: show or hide a layer", "The picture layer is named after the file – click any name to rename it", "× deletes a layer (in the History, Undo brings it back)", "+ on an empty layer: add a picture there – move it, resize it, Enter places it", "Drag a layer up or down to change the order"]], [["bgmenu", 288, 420], ["Any color", "Checker = the default", "Patterns and colors", "Custom: upload your own background picture"]]], ["Layer 1 is your picture; 2–10 lie on top of it. Higher layers cover lower ones.", "Draw on an empty layer to keep changes separate – hide it with the eye or delete it later without touching the picture.", "Number keys 1 … 9, 0 choose a layer. The background behind the preview is in the General settings (gear): one for the map, one for the 3D preview."]], ["EXPORT", [[["export", 312, 293], ["File name", "Download the ZIP (⌘S)", "What goes into the ZIP", "NBT, Litematica, map files, images, project file, material list"]]], ["One NBT per map, named X_Z. The project file opens the whole project again, with all layers.", "Color Suppression: the NBT files come from PNG-to-NBT by EvModder – one per map with both layers, fillers and (CrubTech) the glass floor. No Litematica in this mode."]], ["KEYS", [], [], "<h4 class=\"hk\">Everywhere (not while typing)</h4><table class=\"hkeys\"><tr><td><kbd>B</kbd></td><td>Pen</td></tr><tr><td><kbd>E</kbd></td><td>Eraser</td></tr><tr><td><kbd>F</kbd></td><td>Fill</td></tr><tr><td><kbd>V</kbd></td><td>Move &amp; scale</td></tr><tr><td><kbd>Enter</kbd></td><td>Done with Move or Fill: place it and switch the tool off</td></tr><tr><td><kbd>L</kbd></td><td>Lasso</td></tr><tr><td><kbd>W</kbd></td><td>Magic Wand</td></tr><tr><td><kbd>Delete</kbd></td><td>Erase the selection</td></tr><tr><td><kbd>Esc</kbd></td><td>Clear the selection · close a list</td></tr><tr><td><kbd>[ &nbsp; ]</kbd></td><td>Brush size smaller / bigger</td></tr><tr><td><kbd>1 … 9, 0</kbd></td><td>Choose layer 1 … 9, 10</td></tr><tr><td><kbd>H</kbd></td><td>History list</td></tr><tr><td><kbd>⌘Z / Ctrl+Z</kbd></td><td>Undo – goes back to just after the picture was loaded (further: History → Start)</td></tr><tr><td><kbd>⌘⇧Z / Ctrl+Shift+Z</kbd></td><td>Redo an undone step</td></tr><tr><td><kbd>M</kbd></td><td>Mapart ↔ Original</td></tr><tr><td><kbd>G</kbd></td><td>Grid on / off</td></tr><tr><td><kbd>+ &nbsp; −</kbd></td><td>Zoom in / out – or the mouse wheel over the map (no tool chosen)</td></tr><tr><td><kbd>⌘O / Ctrl+O</kbd></td><td>Open a picture (new project)</td></tr><tr><td><kbd>⌘S / Ctrl+S</kbd></td><td>Download the ZIP</td></tr><tr><td><kbd>?</kbd></td><td>This guide (← → turn the pages)</td></tr><tr><td><kbd>,</kbd></td><td>General settings – change all shortcuts there</td></tr></table><h4 class=\"hk\">While placing a picture on a layer</h4><table class=\"hkeys\"><tr><td><kbd>← ↑ → ↓</kbd></td><td>Move the picture (Shift = 8 blocks)</td></tr><tr><td><kbd>+ &nbsp; −</kbd></td><td>Bigger / smaller</td></tr><tr><td><kbd>Enter</kbd></td><td>Place it</td></tr><tr><td><kbd>Esc</kbd></td><td>Cancel</td></tr></table>"]];
   HELP.push(['ABOUT', [], [], HELP_ABOUT]); // Credits, Lizenz und Disclaimer
   let helpAt = 0;
   try { helpAt = Math.max(0, Math.min(HELP.length - 1, +localStorage.getItem('mapart-help') || 0)); } catch (e) { /* ignorieren */ }
@@ -2015,8 +2108,9 @@ function applyPlatform(key) {
   const normOpts = (o) => { if (o.denoise) { if (!o.denoiseMethod || o.denoiseMethod === 'none') o.denoiseMethod = 'bilateral'; o.denoise = false; } return o; };
   normOpts(opts);
   Object.assign(opts, { compare: false, oneToOne: false, background: '#ffffff' }); // diese Optionen gibt es nicht mehr
+  var techShow = null, imageShow = null, kindRenderFn = null; // eigene Tech-/Image-Presets (weiter unten gesetzt)
   const presetEl = $('preset');
-  presetEl.innerHTML = Object.entries(PRESETS).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
+  presetEl.innerHTML = ''; // Image-Presets: mitgelieferte und eigene (weiter unten)
   const optInputs = [...document.querySelectorAll('[data-opt]')];
   const fmtOpt = { strength: (v) => `${v} %`, lumWeight: (v) => `${(+v).toFixed(1)}×`, brightness: (v) => `${v} %`, contrast: (v) => `${v} %`, saturation: (v) => `${v} %`, red: (v) => `${v} %`, green: (v) => `${v} %`, blue: (v) => `${v} %`, maxColours: (v) => (+v ? String(v) : 'All'), cropZoom: (v) => `${v} %`, rotation: (v) => `${v}°`, gamma: (v) => `${v} %`, islands: (v) => (+v ? `< ${v} px` : 'Off') };
   function matchPreset() {
@@ -2043,8 +2137,8 @@ function applyPlatform(key) {
       const ch = [...d.querySelectorAll('[data-opt]')].some((el) => { const k = el.dataset.opt; return String(opts[k]) !== String(PRESETS.standard.values[k] ?? BASE[k]); });
       d.classList.toggle('changed', ch);
     });
-    const pk = matchPreset();
-    if (pk === 'custom') presetEl.selectedIndex = -1; else presetEl.value = pk; // abweichende Werte: keine Voreinstellung markiert
+    let pk = 'custom'; if (imageShow) try { pk = imageShow() || pk; } catch (e) { /* noch nicht bereit */ }
+    if (pk === 'custom') presetEl.selectedIndex = -1; else presetEl.value = pk; // abweichende Werte: keine Voreinstellung markiert (eigene Image-Presets: ihr Name)
     $('wrap').querySelector('canvas').classList.toggle('comparing', !!opts.compare);
     ddRefresh.forEach((f) => f());
   }
@@ -2125,21 +2219,23 @@ function applyPlatform(key) {
     document.body.appendChild(list);
     const fmt = hooks.render || ((o) => o.textContent); // optional: eigene Darstellung (HTML) für Knopf und Liste
     if (hooks.cls) { btn.classList.add(...hooks.cls.split(' ')); list.classList.add(...hooks.cls.split(' ')); }
+    if (sel.id) list.dataset.for = sel.id;
     const fmtBtn = hooks.renderBtn || fmt; // optional: knappere Darstellung im Knopf (z. B. nur Bild)
     const refresh = () => {
       const o = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
       btn.innerHTML = o ? `<span class="ddlbl">${fmtBtn(o)}</span>` : '–'; btn.disabled = sel.disabled;
-      if (hooks.renderBtn) btn.title = o ? o.value : '';
+      if (hooks.renderBtn) btn.title = o ? (String(o.value).startsWith('up:') ? o.textContent : o.value) : ''; // Presets: Name statt interner Nummer
     };
     function fillList() {
         list.innerHTML = [...sel.options].filter((o) => !o.hidden).map((o) => `<div role="option" class="ddopt${o.disabled ? ' disabled' : ''}" data-v="${o.value}"${o.disabled ? ' aria-disabled="true" title="Coming later"' : ''} aria-selected="${o.value === sel.value && sel.selectedIndex >= 0}">${fmt(o)}</div>`).join('');
     }
-    ddRefresh.push(() => { refresh(); if (!list.hidden && list.isConnected) fillList(); }); refresh();
+    ddRefresh.push(() => { refresh(); if (!list.hidden && list.isConnected && !list.querySelector('.padin')) { const k = active; fillList(); if (k >= 0 && k < list.children.length) mark(k); } }); refresh(); // offene Liste neu: Markierung (Tastatur) bleibt
     let snapshot = null, previewed = null, active = -1;
     const items = () => [...list.children];
     function mark(i) { active = i; items().forEach((el, k) => el.classList.toggle('active', k === i)); }
     function preview(v) {
       if (previewed === v) return;
+      if (v === '__add' || v === '__manage') { if (previewed !== null) { hooks.restore(snapshot, true); uiDirty = true; } previewed = null; return; } // «Add Preset +» / «Manage presets»: keine Vorschau, zurück zum eigenen Stand
       previewed = v;
       uiFrozen = true;
       hooks.preview(v, snapshot);
@@ -2162,7 +2258,7 @@ function applyPlatform(key) {
       const snap = snapshot; snapshot = null;
       const wasFrozen = uiFrozen; uiFrozen = false;
       if (commitValue !== false && commitValue !== undefined) {
-        hooks.restore(snap, true); sel.value = commitValue; sel.dispatchEvent(new Event('change')); // übernimmt und speichert
+        hooks.restore(snap, commitValue !== '__add' && commitValue !== '__manage'); sel.value = commitValue; sel.dispatchEvent(new Event('change')); // übernimmt und speichert («Add Preset +»: eigener Stand ganz zurück, auch die Anzeige)
       } else if (previewed !== null) {
         hooks.restore(snap, false); // ohne Auswahl: zurück zum bisherigen Stand
       }
@@ -2194,7 +2290,16 @@ function applyPlatform(key) {
   window.addEventListener('resize', () => { if (ddOpen) ddOpen.close(false); });
   const keepView = (s) => ({ background: s.background, cropZoom: s.cropZoom, cropX: s.cropX, cropY: s.cropY, compare: s.compare, oneToOne: s.oneToOne, pixelGrid: s.pixelGrid });
 
-  enhanceSelect(presetEl, (s, v) => Object.assign(s, BASE, PRESETS[v].values, keepView(s)));
+  enhanceSelect(presetEl, null, {
+    save: () => ({ ...opts }),
+    preview: (v, snap) => {
+      if (v === '__add') return;
+      const up = String(v).startsWith('up:') ? userPresets[+v.slice(3)] : null, vals = up ? up.parts.image : PRESETS[v] && PRESETS[v].values;
+      if (!vals) return; opts = Object.assign({ ...snap }, BASE, vals, keepView(snap)); showOpts(); schedule(120);
+    },
+    restore: (snap, silent) => { opts = snap; if (!silent) { showOpts(); schedule(0); } },
+    render: (o) => (kindRenderFn && kindRenderFn(o)) || o.textContent, renderBtn: (o) => o.textContent, cls: 'presetdd',
+  });
   // ── Tech: Mode und Platform (Überfahren zeigt die Vorschau, wie bei den anderen Listen) ──
   const techEl = $('techMode'), platEl = $('platform');
   platEl.innerHTML = Object.keys(PLATFORMS).map((k) => `<option value="${k}">${k}_platform</option>`).join('');
@@ -2429,7 +2534,6 @@ function applyPlatform(key) {
     if (tech.suppress && !wasSup) { tech.noobline = 'none'; tech.where = 'none'; noobEl.value = 'none'; whereEl.value = 'none'; }
     cspSync();
     applyTech(); try { syncCfgSelects(); } catch (e) { /* ignorieren */ } ddRefresh.forEach((f) => f()); schedule(0);
-    if (tech.mode !== 'flat') $('techOpts').open = true; // Staircase: Einstellungen darunter zeigen
   });
   stairEl.addEventListener('change', () => { tech.stairType = stairEl.value; tech.mode = stairEl.value; applyTech(); ddRefresh.forEach((f) => f()); schedule(0); });
   $('cspGap').innerHTML = Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
@@ -2448,8 +2552,23 @@ function applyPlatform(key) {
   const BASIC_PARTS = ['tech', 'image', 'size', 'blocks'];
   let userPresets = [];
   try { userPresets = JSON.parse(localStorage.getItem('mapart-presets') || '[]').filter((x) => x && x.name && x.parts); } catch (e) { userPresets = []; }
-  const savePresets = () => { try { localStorage.setItem('mapart-presets', JSON.stringify(userPresets)); } catch (e) { /* ignorieren */ } };
+  const savePresets = () => { try { symLinks(userPresets); localStorage.setItem('mapart-presets', JSON.stringify(userPresets)); } catch (e) { /* ignorieren */ } };
+  // Verknüpfungen: in beide Richtungen, beliebig viele (z. B. Palette «Full Block» mit Flat Full Block und Staircase).
+  // links = { tech: [Namen], image: [...], blocks: [...] }; alte Einzelnamen werden Listen, fehlende Ziele fallen weg
+  function symLinks(list) {
+    const kindOf = (p) => (['tech', 'image', 'blocks'].includes(p.kind) ? p.kind : 'project');
+    const find = (k, n) => list.find((x) => kindOf(x) === k && x.name === n);
+    for (const p of list) if (p.links) for (const k of Object.keys(p.links)) { const v = p.links[k]; p.links[k] = [...new Set((Array.isArray(v) ? v : [v]).filter((n) => typeof n === 'string' && k !== kindOf(p) && find(k, n)))]; }
+    for (const p of list) if (p.links) for (const k of Object.keys(p.links)) for (const n of p.links[k]) { const q = find(k, n), kp = kindOf(p); q.links = q.links || {}; const arr = q.links[kp] = Array.isArray(q.links[kp]) ? q.links[kp] : q.links[kp] ? [q.links[kp]] : []; if (!arr.includes(p.name)) arr.push(p.name); }
+    for (const p of list) if (p.links) { for (const k of Object.keys(p.links)) if (!p.links[k].length) delete p.links[k]; if (!Object.keys(p.links).length) delete p.links; }
+  }
   const upEl = $('userPreset');
+  // Arten: Project (oben, alles), Tech, Image, Blocks – jede Liste zeigt ihre eigenen; ältere Presets ohne Art sind Project
+  const PKINDS = ['project', 'tech', 'image', 'blocks'], PKIND_NAMES = { project: 'Project', tech: 'Tech', image: 'Image', blocks: 'Blocks' };
+  const pkind = (p) => (PKINDS.includes(p.kind) ? p.kind : 'project');
+  const kindOfParts = (parts) => { const k = Object.keys(parts || {}).filter((x) => x !== 'layers' && x !== 'ui'); return k.length === 1 && ['tech', 'image', 'blocks'].includes(k[0]) && !parts.layers && !parts.ui ? k[0] : 'project'; };
+  const ADD_OPT = '<option value="__add">Add Preset</option><option value="__manage">Manage presets</option>'; // in Tech, Image, Blocks: neu und verwalten
+  const escO = (t) => String(t).replace(/[<&"]/g, (c) => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' })[c]);
   // Standard beim Öffnen: das zuletzt gewählte Preset (oder none, wenn keins gewählt wurde bzw. keins existiert)
   let activePreset = null;
   try { activePreset = localStorage.getItem('mapart-preset-last') || localStorage.getItem('mapart-preset-active'); } catch (e) { /* ignorieren */ }
@@ -2506,9 +2625,10 @@ function applyPlatform(key) {
   const presetParts = (p) => Object.keys(PART_NAMES).filter((k) => p.parts[k]);
   const isAllBasic = (p) => { const k = presetParts(p); return k.length === 4 && BASIC_PARTS.every((x) => k.includes(x)); };
   function fillPresets() {
-    upEl.innerHTML = '<option value="none">none</option>' + userPresets.map((p, i) => `<option value="${i}">${p.name.replace(/[<&"]/g, (c) => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' })[c])}</option>`).join('');
+    upEl.innerHTML = '<option value="none">none</option>' + userPresets.map((p, i) => (pkind(p) === 'project' ? `<option value="${i}">${escO(p.name)}</option>` : '')).join('') + ADD_OPT;
     const i = userPresets.findIndex((p) => p.name === activePreset);
-    upEl.selectedIndex = i + 1; upEl.disabled = false; $('presetDown').disabled = !userPresets.length;
+    upEl.value = i >= 0 ? String(i) : 'none'; upEl.disabled = false; $('presetDown').disabled = !userPresets.length;
+    try { fillKindSelects(); } catch (e) { /* beim Start noch nicht bereit */ }
     ddRefresh.forEach((f) => f());
   }
   const setActive = (name) => { activePreset = name; try { if (name) localStorage.setItem('mapart-preset-active', name); else localStorage.removeItem('mapart-preset-active'); } catch (e) { /* ignorieren */ } };
@@ -2520,6 +2640,7 @@ function applyPlatform(key) {
     if (!activePreset || !baseline) return;
     if (stable(capture(baseline.parts)) !== baseline.sig) { setActive(null); baseline = null; fillPresets(); }
   };
+  upEl.addEventListener('change', (e) => { if (upEl.value === '__add') { e.stopImmediatePropagation(); fillPresets(); pmOpen('project'); } }, true); // «Add Preset +»
   upEl.addEventListener('change', () => {
     $('presetUpName').value = ''; $('presetLink').value = ''; linkSync(); // anderes Preset: Upload-Feld und Link leer
     if (upEl.value === 'none') { setActive(null); setLast(''); baseline = null; resetForNewImage(); uiDefaults(); sizeDefaults(); fillPresets(); schedule(0); return; } // none: alles auf Standard
@@ -2529,94 +2650,223 @@ function applyPlatform(key) {
   const ALL_PARTS = BASIC_PARTS;
   enhanceSelect(upEl, null, {
     save: () => ({ st: capture(ALL_PARTS), sel: selSnap() }),
-    preview: (v) => { const p = userPresets[+v]; if (p) { applyParts(p.parts, true); schedule(120); } },
+    preview: (v) => { if (v === '__add') return; const p = userPresets[+v]; if (p) { applyParts(p.parts, true); schedule(120); } },
     restore: (snap, silent) => { applyParts(snap.st, true); selRestore(snap.sel); applyTech(); if (!silent) { ddRefresh.forEach((f) => f()); schedule(0); } },
-    render: (o) => { if (o.value === 'none') return '<span class="name plain">none</span>'; const p = userPresets[+o.value]; return `<span>${o.textContent}</span>${p ? `<span class="pdel" data-del="${o.value}" title="Delete preset" role="button" aria-label="Delete preset">×</span>` : ''}`; },
+    render: (o) => { if (o.value === 'none') return '<span class="name plain">none</span>'; if (o.value === '__add') return ADD_HTML; const p = userPresets[+o.value]; return `<span>${o.textContent}</span>${p ? `<span class="pdel" data-del="${o.value}" title="Delete preset" role="button" aria-label="Delete preset">×</span>` : ''}`; },
     renderBtn: (o) => (o.value === 'none' ? '<span class="name plain">none</span>' : o.textContent), cls: 'presetdd',
   });
-  // Neues Preset: Name + Teile; gleicher Name überschreibt
+  const ADD_HTML = '<span>Add Preset</span><span class="padd">+</span>';
+  const MANAGE_HTML = '<span>Manage presets</span><span class="padd">…</span>';
+  const PEN_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.6-2.8L10.8 3a1.4 1.4 0 0 1 2 0l.2.2a1.4 1.4 0 0 1 0 2L5.8 12.4z M9.6 4.2l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  const KLABEL = { tech: 'Tech', image: 'Image', blocks: 'Blocks' };
+  const lkN = (p, k) => { const v = p && p.links && p.links[k]; return !v ? [] : Array.isArray(v) ? v : [v]; };
+  const linkedAll = (p, k) => lkN(p, k).map((n) => userPresets.find((x) => pkind(x) === k && x.name === n)).filter(Boolean);
+  // Preset + verknüpfte: je Art eins; bei mehreren bleibt das aktuelle, wenn es dazugehört, sonst das erste
+  const linkPickFor = (p, k) => { const L = linkedAll(p, k); if (L.length < 2) return L[0] || null; const cur = userPresets[kindMatch(k, true)]; return L.includes(cur) ? cur : L[0]; };
+  const fullParts = (p) => { const k = pkind(p), o = { [k]: p.parts[k] }; if (p.parts.layers) o.layers = p.parts.layers; for (const q of ['tech', 'image', 'blocks']) if (q !== k) { const l = linkPickFor(p, q); if (l) { o[q] = l.parts[q]; if (!o.layers && l.parts.layers) o.layers = l.parts.layers; } } return o; }; // mit Ebenen, wenn eines welche hat
+  const dropPreset = (i) => { const p = userPresets[i]; userPresets.splice(i, 1); if (!p) return; const k = pkind(p); for (const q of userPresets) if (q.links && q.links[k]) { q.links[k] = lkN(q, k).filter((n) => n !== p.name); } }; // weg: Verknüpfungen darauf fallen weg
+  // Kurzbeschreibung, was ein Preset enthält
+  const selText = (id, v) => { const el = $(id), o = el && [...el.options].find((x) => x.value === String(v)); return o ? o.textContent.trim() : String(v); };
+  function presetSummary(p) { // mit Ebenen: «· 2 layers»
+    const n = p.parts && p.parts.layers && p.parts.layers.list ? p.parts.layers.list.length : 0;
+    return presetSummary0(p) + (n ? ` · ${n} layer${n > 1 ? 's' : ''}` : '');
+  }
+  function presetSummary0(p) {
+    const k = pkind(p), x = p.parts[k] || {};
+    if (k === 'tech') {
+      const b = [x.suppress ? 'Color Suppression' : x.mode === 'flat' ? 'Flat' : 'Staircase'];
+      if (x.suppress) b.push(x.cspType === 'twolayer' ? '2-Layer' : 'CrubTech');
+      else { if (x.mode !== 'flat') b.push(selText('stairType', x.stairType)); if (x.platform && x.platform !== 'none') b.push(x.platform); if (x.glass) b.push('glass'); }
+      return b.join(' · ');
+    }
+    if (k === 'image') { const d = x.dither ?? BASE.dither; return [optText('dither', d), d !== 'none' ? `${x.strength ?? BASE.strength} %` : '', optText('space', x.space ?? BASE.space)].filter(Boolean).join(' · '); }
+    const sel = (x.modeSel || {})[x.userMode] || [], n = new Set(sel.filter((s) => s.startsWith('slot:')).map((s) => s.split(':')[1])).size; // Farben, nicht Blockarten
+    return `${n} colours · ${{ c: 'Carpets', p: 'Piston-clear', f: 'Full blocks', cp: 'Carpets + piston-clear', cf: 'Carpets + full', pf: 'Piston-clear + full' }[x.userMode] || 'All types'}`;
+  }
+  // ── Fenster «Add / Edit preset»: Name, verknüpfte Presets; Edit: Inhalt, Update, Delete ──
+  let pmKind = 'tech', pmIdx = -1;
+  document.body.append($('pmOv'));
+  const curMatch = (k) => (k === 'tech' ? techMatch() : k === 'image' ? imageMatch() : blocksMatch());
+  let pmSnap = null;
+  function pmOpen(kind, idx = -1, pickKind = false, keepSnap = false) {
+    if (ddOpen) ddOpen.close(false);
+    pmKind = kind; pmIdx = idx; const p = idx >= 0 ? userPresets[idx] : null;
+    document.body.append($('pmOv')); // immer zuoberst – auch über Manage presets und den General settings
+    $('pmIncSec').hidden = !!p; $('pmLinkSec').hidden = !p; // Neu (aus Manage presets): Arten wählen und untereinander verknüpfen; Edit: Verknüpfungen
+    $('pmTitle').textContent = p ? `Edit ${KLABEL[kind].toLowerCase()} preset` : 'Add preset';
+    nameEl.value = p ? p.name : '';
+    saveBtn.textContent = p ? '✓' : '+';
+    $('pmNew').querySelector('.presethint').textContent = p ? `Contains: ${presetSummary(p)}` : '';
+    if (!p) { document.querySelectorAll('#pmIncSec [data-inc]').forEach((c) => { c.checked = true; }); pmIncSync();
+      const ly = result ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((k) => layerHas(k)) : []; // Ebenen mit Inhalt, die mit ins Preset können (z. B. eine Signatur)
+      $('pmLyList').innerHTML = ly.map((k) => `<label class="optcheck"><input type="checkbox" data-ly="${k}"> ${k} ${escO(layerLabel(k) || `Layer ${k}`)}</label>`).join('');
+      $('pmLySec').hidden = !ly.length; }
+    let h = '';
+    for (const k of ['tech', 'image', 'blocks']) {
+      if (k === kind) continue;
+      const sug = !p && kind === 'tech' && k === 'blocks' && curMatch('blocks') >= 0 ? userPresets[curMatch('blocks')].name : ''; // neu bei Tech: gewählte Palette vorgeschlagen
+      const on = p ? lkN(p, k) : sug ? [sug] : [];
+      h += `<div class="pmlrow"><span>${KLABEL[k]}</span><div class="pmlchk">${userPresets.filter((x) => pkind(x) === k).map((x) => `<label class="optcheck"><input type="checkbox" data-link="${k}" value="${escO(x.name)}"${on.includes(x.name) ? ' checked' : ''}> ${escO(x.name)}</label>`).join('') || '<span class="pmempty">–</span>'}</div></div>`;
+    }
+    $('pmLinks').innerHTML = h;
+    $('pmEdBtns').hidden = !p;
+    if (p && !keepSnap) { pmSnap = { list: JSON.stringify(userPresets), name: p.name }; } $('pmRestore').disabled = !p || !pmSnap || JSON.stringify(userPresets) === pmSnap.list; // Stand beim Öffnen – für Restore
+    syncSave(); $('pmOv').hidden = false; nameEl.focus();
+  }
+  const pmClose = () => { $('pmOv').hidden = true; };
+  const pmIncKinds = () => [...document.querySelectorAll('#pmIncSec [data-inc]:checked')].map((c) => c.dataset.inc);
+  function pmIncSync() { syncSave(); }
+  $('pmIncSec').addEventListener('change', pmIncSync);
+  $('pmX').onclick = pmClose;
+  $('pmOv').addEventListener('mousedown', (e) => { if (e.target === $('pmOv')) pmClose(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('pmOv').hidden) { e.stopImmediatePropagation(); pmClose(); } }, true);
   const nameEl = $('presetName'), saveBtn = $('presetSave');
-  const partBoxes = [...document.querySelectorAll('#presetOpts [data-part]')];
-  // Layers fürs Preset: Kasten wie bei Tech, Liste mit Haken (Standard «No layers»), 0–10
-  const presetLy = new Set();
-  const lyBtn = $('presetLyBtn'), lyList = $('presetLyList');
-  const lyBtnText = () => { lyBtn.textContent = !presetLy.size ? 'No layers' : presetLy.size > 1 ? 'Multiple Layers' : (() => { const k = [...presetLy][0]; return k === 0 ? 'Background' : layerLabel(k) || `Layer ${k}`; })(); };
-  function fillLyList() {
-    const row = (v, on, label) => `<div class="ddopt${on ? ' on' : ''}" role="option" aria-checked="${on}" data-ly="${v}"><span class="ck">${on ? '✓' : ''}</span>${label}</div>`;
-    let h = row('none', !presetLy.size, 'No layers') + '<div class="sep"></div>';
-    for (let k = 1; k <= 10; k++) {
-      const name = escH(layerLabel(k) || '');
-      h += row(k, presetLy.has(k), `<span class="lyn">${k}</span>${name}${k > 0 && !layerHas(k) ? ' <span class="emp">(empty)</span>' : ''}`);
-    }
-    lyList.innerHTML = h;
-  }
-  function lyListShow(on) {
-    lyList.hidden = !on; lyBtn.setAttribute('aria-expanded', String(on)); if (!on) return;
-    fillLyList(); const r = lyBtn.getBoundingClientRect();
-    lyList.style.left = `${r.left}px`; lyList.style.top = `${r.bottom + 4}px`; lyList.style.minWidth = `${r.width}px`;
-  }
-  lyBtn.onclick = (e) => { e.stopPropagation(); lyListShow(lyList.hidden); };
-  lyList.addEventListener('click', (e) => {
-    const o = e.target.closest('[data-ly]'); if (!o) return; e.stopPropagation();
-    if (o.dataset.ly === 'none') presetLy.clear(); else { const k = +o.dataset.ly; if (presetLy.has(k)) presetLy.delete(k); else presetLy.add(k); }
-    fillLyList(); lyBtnText(); syncSave();
+  const presetLy = new Set(); // Ebenen werden nicht mehr in Presets gespeichert
+  const pmLinksChecked = () => [...$('pmLinks').querySelectorAll('input[data-link]:checked')].map((c) => [c.dataset.link, c.value]);
+  const findP = (k, name) => userPresets.find((x) => pkind(x) === k && x.name === name) || null;
+  function addLink(a, b) { const ka = pkind(a), kb = pkind(b); a.links = a.links || {}; b.links = b.links || {}; a.links[kb] = [...new Set([...lk(a, kb), b.name])]; b.links[ka] = [...new Set([...lk(b, ka), a.name])]; }
+  function delLink(a, b) { const ka = pkind(a), kb = pkind(b); if (a.links) a.links[kb] = lkN(a, kb).filter((n) => n !== b.name); if (b.links) b.links[ka] = lkN(b, ka).filter((n) => n !== a.name); }
+  // Edit: Haken setzen / wegnehmen speichert sofort
+  $('pmLinks').addEventListener('change', (e) => {
+    const c = e.target.closest('input[data-link]'), p = pmIdx >= 0 ? userPresets[pmIdx] : null; if (!c || !p) return;
+    const q = findP(c.dataset.link, c.value); if (!q) return;
+    if (c.checked) addLink(p, q); else delLink(p, q); afterChange(); $('pmRestore').disabled = !pmSnap || JSON.stringify(userPresets) === pmSnap.list;
+    status(c.checked ? `«${p.name}» is now linked with «${q.name}» (${KLABEL[q.kind]}).` : `«${p.name}» is no longer linked with «${q.name}».`);
   });
-  document.addEventListener('mousedown', (e) => { if (!lyList.hidden && !lyList.contains(e.target) && e.target !== lyBtn) lyListShow(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lyList.hidden) lyListShow(false); });
-  $('presetOpts').addEventListener('toggle', () => { if (!$('presetOpts').open) lyListShow(false); });
   const syncSave = () => {
-    const n = nameEl.value.trim();
-    saveBtn.disabled = !n || (!partBoxes.some((c) => c.checked) && !presetLy.size);
-    saveBtn.title = n && userPresets.some((p) => p.name === n) ? `Overwrite preset «${n}»` : 'Save preset';
+    const n = nameEl.value.trim(), clash = userPresets.findIndex((p) => p.name === n && pkind(p) === pmKind);
+    saveBtn.disabled = !n || (pmIdx >= 0 && clash >= 0 && clash !== pmIdx) || (pmIdx < 0 && !pmIncKinds().length);
+    saveBtn.title = pmIdx >= 0 ? (clash >= 0 && clash !== pmIdx ? 'This name is already used' : 'Save changes') : 'Save preset (the same name overwrites)';
   };
-  nameEl.addEventListener('input', syncSave); partBoxes.forEach((c) => c.addEventListener('change', syncSave));
+  nameEl.addEventListener('input', syncSave);
   nameEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !saveBtn.disabled) saveBtn.click(); });
+  const afterChange = () => { savePresets(); fillPresets(); fillManage(); };
+  function savePresetAs(kind, name) { // aktuelle Einstellungen einer Art als Preset; gleicher Name: Inhalt ersetzen, Verknüpfungen bleiben
+    const old = findP(kind, name), entry = { name, kind, parts: capture([kind]) };
+    if (old) { old.parts = entry.parts; return old; }
+    userPresets.push(entry); return entry;
+  }
   saveBtn.addEventListener('click', () => {
-    const name = nameEl.value.trim(); if (!name) return;
-    const parts = partBoxes.filter((c) => c.checked).map((c) => c.dataset.part);
-    if (presetLy.size) parts.push('layers');
-    const entry = { name, parts: capture(parts) };
-    const i = userPresets.findIndex((p) => p.name === name);
-    if (i >= 0) userPresets[i] = entry; else userPresets.push(entry);
-    savePresets(); setActive(name); setLast(name); markBaseline(entry); fillPresets();
-    nameEl.value = ''; syncSave(); $('presetOpts').open = false;
-    status(`Preset «${name}» saved (${presetParts(entry).map((k) => PART_NAMES[k]).join(', ')}).`);
+    const name = nameEl.value.trim(); if (!name) return; const kind = pmKind;
+    if (pmIdx >= 0) { // bearbeiten: Name und Verknüpfungen
+      const p = userPresets[pmIdx]; if (!p) return; const old = p.name;
+      if (old !== name) for (const q of userPresets) if (q.links && q.links[kind]) q.links[kind] = lkN(q, kind).map((n) => (n === old ? name : n)); // Umbenennen: Verknüpfungen folgen
+      p.name = name; // Verknüpfungen sind schon gespeichert (sofort beim Ändern)
+      afterChange(); pmClose(); status(`Preset «${name}» saved.`); return;
+    }
+    const kinds = pmIncKinds(); if (!kinds.length) return; // neu: je gewählte Art ein Preset mit diesem Namen, immer untereinander verknüpft
+    const made = kinds.map((k) => savePresetAs(k, name));
+    const lys = [...document.querySelectorAll('#pmLyList [data-ly]:checked')].map((c) => +c.dataset.ly); // Ebenen: im Image-Preset (sonst im ersten)
+    const host = made.find((m) => pkind(m) === 'image') || made[0];
+    for (const m of made) delete m.parts.layers;
+    if (lys.length && host) { presetLy.clear(); lys.forEach((k) => presetLy.add(k)); const L = capture(['layers']).layers; presetLy.clear(); if (L && L.list.length) host.parts.layers = L; }
+    for (const a of made) for (const b of made) if (a !== b) addLink(a, b);
+    afterChange(); nameEl.value = ''; pmClose();
+    status(`Preset «${name}» saved (${kinds.map((k) => KLABEL[k]).join(', ')}${made.length > 1 ? ', linked' : ''}).`);
   });
-  // Löschen: × rechts im Listeneintrag, danach im Eintrag bestätigen («Delete? Yes / No»)
+  $('pmRestore').addEventListener('click', () => { // Edit: alle Änderungen seit dem Öffnen zurück (Name und Verknüpfungen)
+    if (!pmSnap) return; const back = JSON.parse(pmSnap.list); userPresets.splice(0, userPresets.length, ...back); afterChange();
+    const i = userPresets.findIndex((x) => pkind(x) === pmKind && x.name === pmSnap.name); status('Changes undone.');
+    if (i >= 0) pmOpen(pmKind, i, false, true); else pmClose();
+  });
+  // ── «Add Preset +» in der Liste: Name gleich dort eingeben, Enter oder + speichert die aktuellen Einstellungen dieser Art ──
+  const SEL_KIND = { techPreset: 'tech', preset: 'image', blockPal: 'blocks' };
+  function inlineRow(lst) {
+    const row = lst.querySelector('.ddopt[data-v="__add"]'); if (!row) return;
+    if (!row.querySelector('.padin')) {
+      row.classList.add('padding-in');
+      row.innerHTML = '<input class="padin" type="text" placeholder="Preset name" maxlength="40" spellcheck="false" autocomplete="off" aria-label="Name of the new preset"><button type="button" class="paddgo" title="Save the current settings as a preset (Enter)" aria-label="Save preset">+</button>';
+      const inp = row.querySelector('.padin');
+      row.saveIt = () => {
+        const name = inp.value.trim(); if (!name) { inp.focus(); return; }
+        const kind = SEL_KIND[lst.dataset.for]; if (!kind) return;
+        if (ddOpen) ddOpen.close(false);
+        savePresetAs(kind, name); lastPick[kind] = name; afterChange();
+        status(`${KLABEL[kind]} preset «${name}» saved.`);
+      };
+      inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); row.saveIt(); } else if (e.key === 'Escape' && ddOpen) ddOpen.close(false); });
+    }
+    row.querySelector('.padin').focus();
+  }
+  function inlineAdd(sel) { // per Tastatur gewählt: Liste wieder öffnen und das Namensfeld zeigen
+    setTimeout(() => { // erst nachdem die Liste ganz zu ist
+      const btn = sel.nextElementSibling; if (btn) btn.click();
+      const lst = document.querySelector(`.ddlist[data-for="${sel.id}"]`); if (lst && !lst.hidden) inlineRow(lst);
+    }, 0);
+  }
   document.addEventListener('click', (e) => {
-    const opt = e.target.closest('.ddlist.presetdd .ddopt'); if (!opt) return;
-    const x = e.target.closest('.pdel'), yes = e.target.closest('.pyes'), no = e.target.closest('.pno');
-    if (!x && !yes && !no && !opt.classList.contains('confirming')) return; // normaler Klick: Preset wählen
-    e.stopPropagation(); e.preventDefault();
-    const i = +opt.dataset.v, p = userPresets[i]; if (!p) return;
-    if (x) {
-      opt.classList.add('confirming');
-      x.outerHTML = `<span class="pconf">Delete?<button type="button" class="pyes">Yes</button><button type="button" class="pno">No</button></span>`;
-      return;
-    }
-    if (no) { if (ddOpen) ddOpen.close(false); upEl.nextElementSibling.click(); return; } // Liste neu zeigen
-    if (yes) {
-      if (ddOpen) ddOpen.close(false);
-      userPresets.splice(i, 1); savePresets(); if (p.name === activePreset) setActive(null); try { if (localStorage.getItem('mapart-preset-last') === p.name) setLast(''); } catch (e) { /* ignorieren */ } fillPresets(); syncSave();
-      status(`Preset «${p.name}» deleted.`);
-    }
+    const o = e.target.closest('.ddlist.presetdd .ddopt[data-v="__add"], .ddlist.presetdd .ddopt[data-v="__manage"]'); if (!o) return;
+    const lst = o.closest('.ddlist'); if (!SEL_KIND[lst.dataset.for]) return;
+    e.stopPropagation(); // Liste bleibt offen (kein Auswählen)
+    if (o.dataset.v === '__manage') { e.preventDefault(); if (ddOpen) ddOpen.close(false); pmgOpen(); return; }
+    if (e.target.closest('.paddgo')) { e.preventDefault(); o.saveIt(); return; }
+    if (!e.target.closest('.padin')) inlineRow(lst);
   }, true);
-
-  $('presetOpts').addEventListener('toggle', () => { if ($('presetOpts').open) { $('blocksOpts').open = false; nameEl.focus(); } });
+  // ── Fenster «Upload presets»: Art wählen. Tech und Image: Preset-Dateien (.json); Blocks: auch MapartCraft-Palette / -Link und DaMapArts-Profil ──
+  document.body.append($('pupOv'));
+  function pupOpen() { document.body.append($('pupOv')); $('presetUpName').value = ''; $('presetLink').value = ''; linkSync(); $('pupOv').hidden = false; }
+  const pupClose = () => { $('pupOv').hidden = true; };
+  $('pupX').onclick = pupClose;
+  $('pupOv').addEventListener('mousedown', (e) => { if (e.target === $('pupOv')) pupClose(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('pupOv').hidden) { e.stopImmediatePropagation(); pupClose(); } }, true);
+  // Datei erkennen: Preset-Datei (.json, mit allen Arten und Verknüpfungen) – sonst Palette / Profil → Blocks
+  async function pupFile(f) {
+    $('presetUpName').value = f.name;
+    let txt = ''; try { txt = await f.text(); } catch (e) { status('Could not read the file.', true); return; }
+    let d = null; if (/^\s*[\[{]/.test(txt)) { try { d = JSON.parse(txt); } catch (e) { /* kein JSON */ } }
+    const list = d ? (Array.isArray(d) ? d : d.presets || []).filter((x) => x && typeof x.name === 'string' && x.parts && typeof x.parts === 'object') : [];
+    if (list.length) {
+      for (const p of list) if (!PKINDS.includes(p.kind)) p.kind = kindOfParts(p.parts);
+      splitTech(list); migrateProjects(list);
+      const take = list.filter((p) => ['tech', 'image', 'blocks'].includes(pkind(p)));
+      for (const p of take) { const i = userPresets.findIndex((x) => x.name === p.name && pkind(x) === pkind(p)); if (i >= 0) userPresets[i] = p; else userPresets.push(p); }
+      afterChange(); pupClose();
+      const by = ['tech', 'image', 'blocks'].map((k) => [k, take.filter((p) => pkind(p) === k).length]).filter(([, n]) => n).map(([k, n]) => `${n} ${KLABEL[k].toLowerCase()}`);
+      status(`Imported: ${by.join(', ')} preset${take.length > 1 ? 's' : ''}.`); return;
+    }
+    const base = f.name.replace(/\.[^.]+$/, '').trim() || 'Palette';
+    let ok = false;
+    if (d) ok = importDaProfile(d);
+    else {
+      if (/preset=|paint\.net/i.test(txt)) ok = importMcPalette(txt);
+      if (!ok) { let raw = null; try { raw = JSON.parse(decodeURIComponent(escape(atob(txt.trim())))); } catch (e) { /* kein Base64 */ } if (raw) ok = importDaProfile(raw); }
+      if (!ok) ok = importMcPalette(txt);
+    }
+    if (!ok) { status('No preset, palette or profile found in this file.', true); return; }
+    savePresetAs('blocks', base); lastPick.blocks = base; afterChange(); pupClose(); status(`Palette «${base}» loaded and saved as a blocks preset.`);
+  }
+  // ✎ in den Listen: Preset bearbeiten
+  document.addEventListener('click', (e) => {
+    const ed = e.target.closest('.ddlist.presetdd .pedit'); if (!ed) return;
+    e.stopPropagation(); e.preventDefault();
+    const i = +String(ed.dataset.edit).replace(/^up:/, ''), p = userPresets[i]; if (!p) return;
+    if (ddOpen) ddOpen.close(false); pmOpen(pkind(p), i);
+  }, true);
+  // ── Fenster «Manage presets» (General settings): alle Presets, Inhalt, Verknüpfungen, bearbeiten, löschen ──
+  document.body.append($('pmgOv'));
+  const pmgOpen = () => { document.body.append($('pmgOv')); fillManage(); $('pmgOv').hidden = false; }; // über den General settings, die bleiben offen
+  $('pmgX').onclick = () => { $('pmgOv').hidden = true; };
+  $('pmgOv').addEventListener('mousedown', (e) => { if (e.target === $('pmgOv')) $('pmgOv').hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('pmOv').hidden && !$('pmgOv').hidden) { e.stopImmediatePropagation(); $('pmgOv').hidden = true; } }, true);
+  $('pmAddNew').addEventListener('click', () => pmOpen('tech', -1));
+  $('pmUpNew').addEventListener('click', () => pupOpen());
   // ↓: alle Presets als Datei; die Datei auf die Seite ziehen lädt sie wieder (gleicher Name wird ersetzt)
-  $('presetDown').addEventListener('click', () => { // gewähltes Preset → Datei mit seinem Namen; keins gewählt → alle
-    const one = userPresets.find((x) => x.name === activePreset), list = one ? [one] : userPresets;
-    const base = ($('presetName').value || '').trim() || (one ? one.name : '') || 'mapart-presets'; // Name aus dem Feld, sonst Preset-Name
-    const file = `${base.replace(/[\\/:*?"<>|]+/g, '_').trim() || 'mapart-presets'}.json`;
-    const blob = new Blob([JSON.stringify({ type: 'mapart-presets', v: 1, presets: list }, null, 1)], { type: 'application/json' });
+  const downPresets = (list, base) => {
+    const file = `${String(base).replace(/[\\/:*?"<>|]+/g, '_').trim() || 'mapart-presets'}.json`;
+    const blob = new Blob([JSON.stringify({ type: 'mapart-presets', v: 2, presets: list }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    status(one ? `Preset «${one.name}» downloaded (${file}).` : `${list.length} preset${list.length > 1 ? 's' : ''} downloaded (${file}).`);
+    status(`${list.length} preset${list.length > 1 ? 's' : ''} downloaded (${file}).`);
+  };
+  $('presetDown').addEventListener('click', () => {
+    const list = userPresets.filter((x) => ['tech', 'image', 'blocks'].includes(pkind(x)));
+    if (!list.length) { status('No presets yet.', true); return; }
+    downPresets(list, 'mapart-presets');
   });
   // ↑: Preset-Datei (.json) wählen und laden
   $('presetUp').addEventListener('click', () => { $('presetFile').value = ''; $('presetFile').click(); });
   $('presetUpName').addEventListener('click', () => $('presetUp').click()); // ganzes Feld öffnet die Dateiauswahl
-  $('presetFile').addEventListener('change', () => { const f = $('presetFile').files[0]; if (f) importPresets(f); });
+  $('presetFile').addEventListener('change', () => { const f = $('presetFile').files[0]; if (!f) return; if (!$('pupOv').hidden) pupFile(f); else importPresets(f); });
   // MapartCraft-Palette (paint.net .txt mit «Link to preset: …?preset=…») oder ein MapartCraft-Link: Blöcke je Farbe übernehmen.
   // preset=<Farbe base36><Block A–P/Q–Z base26>… ; Block-Nummer = presetIndex bei MapartCraft → unser Block (Tabelle aus MapartCraft, nach Name)
   const MC_PRESET = {"0":{"0":"grass_block","1":"slime_block"},"1":{"0":"sand","1":"sandstone","7":"sandstone_slab","2":"birch_log","3":"birch_planks","4":"birch_slab","5":"glowstone","6":"end_stone","8":"end_stone_bricks","9":"end_stone_brick_slab","10":"bone_block","11":"birch_pressure_plate","12":"ochre_froglight","13":"birch_shelf"},"2":{"0":"cobweb","1":"mushroom_stem","2":"white_candle"},"3":{"0":"tnt","1":"redstone_block"},"4":{"0":"ice","1":"packed_ice","2":"blue_ice"},"5":{"0":"iron_block","1":"iron_trapdoor","3":"iron_bars","2":"heavy_weighted_pressure_plate","4":"brewing_stand","5":"grindstone","6":"pale_oak_leaves","7":"waxed_copper_lantern","8":"waxed_exposed_copper_lantern","9":"waxed_weathered_copper_lantern","10":"waxed_oxidized_copper_lantern","11":"closed_eyeblossom"},"6":{"0":"oak_leaves","1":"oak_leaves","2":"oak_leaves","3":"oak_leaves","4":"acacia_leaves","5":"acacia_leaves","6":"azalea_leaves","7":"bamboo_block","10":"mangrove_leaves","8":"pink_petals","9":"wildflowers","11":"golden_dandelion"},"7":{"0":"clay"},"8":{"0":"jungle_log","1":"jungle_planks","2":"jungle_slab","3":"dirt","4":"coarse_dirt","8":"rooted_dirt","5":"jukebox","6":"granite","7":"granite_slab","9":"jungle_pressure_plate","10":"packed_mud","11":"brown_mushroom_block","12":"jungle_shelf"},"9":{"0":"cobblestone","3":"cobblestone_slab","8":"mossy_cobblestone","9":"mossy_cobblestone_slab","1":"stone","2":"stone_slab","10":"smooth_stone_slab","11":"stone_bricks","12":"stone_brick_slab","4":"andesite","13":"andesite_slab","5":"bedrock","6":"acacia_log","7":"gravel","14":"stone_pressure_plate","16":"smooth_stone","15":"pale_oak_log"},"10":{"0":"water","1":"oak_leaves","2":"spruce_leaves","3":"birch_leaves","4":"jungle_leaves","5":"acacia_leaves","6":"dark_oak_leaves","7":"azalea_leaves","8":"mangrove_leaves"},"11":{"0":"oak_log","1":"oak_planks","2":"oak_slab","3":"crafting_table","4":"oak_pressure_plate","7":"bookshelf","5":"chiseled_bookshelf","6":"composter","8":"oak_shelf"},"12":{"0":"birch_log","1":"diorite","5":"diorite_slab","2":"quartz_block","3":"quartz_slab","4":"sea_lantern","6":"pale_oak_log","7":"pale_oak_planks","8":"pale_oak_slab","9":"pale_oak_pressure_plate","10":"target","11":"pale_oak_shelf"},"13":{"0":"white_wool","1":"white_carpet","2":"white_stained_glass","3":"white_concrete","4":"white_concrete_powder","5":"white_glazed_terracotta","6":"snow_block","7":"snow","8":"white_wool_stairs","9":"white_wool_slab","10":"white_concrete_stairs","11":"white_concrete_slab"},"14":{"0":"orange_wool","1":"orange_carpet","2":"orange_stained_glass","3":"orange_concrete","4":"orange_concrete_powder","5":"orange_glazed_terracotta","15":"pumpkin","6":"acacia_log","7":"acacia_planks","8":"acacia_slab","9":"red_sand","10":"red_sandstone","12":"red_sandstone_slab","11":"terracotta","13":"honey_block","14":"honeycomb_block","16":"raw_copper_block","17":"waxed_copper_block","18":"waxed_cut_copper_slab","19":"acacia_pressure_plate","20":"acacia_shelf","21":"waxed_copper_chest","22":"waxed_copper_golem_statue","23":"waxed_lightning_rod","24":"orange_poplar_leaves","25":"orange_wool_stairs","26":"orange_wool_slab","27":"orange_concrete_stairs","28":"orange_concrete_slab"},"15":{"0":"magenta_wool","1":"magenta_carpet","2":"magenta_stained_glass","3":"magenta_concrete","4":"magenta_concrete_powder","5":"magenta_glazed_terracotta","6":"purpur_block","7":"purpur_slab","8":"magenta_wool_stairs","9":"magenta_wool_slab","10":"magenta_concrete_stairs","11":"magenta_concrete_slab"},"16":{"0":"light_blue_wool","1":"light_blue_carpet","2":"light_blue_stained_glass","3":"light_blue_concrete","4":"light_blue_concrete_powder","5":"light_blue_glazed_terracotta","7":"light_blue_wool_stairs","8":"light_blue_wool_slab","9":"light_blue_concrete_stairs","10":"light_blue_concrete_slab"},"17":{"0":"yellow_wool","1":"yellow_carpet","2":"yellow_stained_glass","3":"yellow_concrete","4":"yellow_concrete_powder","5":"yellow_glazed_terracotta","6":"hay_block","7":"sponge","8":"bamboo_block","9":"bamboo_planks","10":"bamboo_slab","11":"bamboo_mosaic","12":"bamboo_mosaic_slab","13":"bamboo_pressure_plate","14":"bamboo_shelf","15":"sulfur","16":"polished_sulfur","17":"sulfur_bricks","18":"chiseled_sulfur","19":"sulfur_spike","20":"sulfur_slab","21":"sulfur_stairs","22":"polished_sulfur_slab","23":"polished_sulfur_stairs","24":"sulfur_brick_slab","25":"sulfur_brick_stairs","26":"yellow_poplar_leaves","27":"yellow_wool_stairs","28":"yellow_wool_slab","29":"yellow_concrete_stairs","30":"yellow_concrete_slab"},"18":{"0":"lime_wool","1":"lime_carpet","2":"lime_stained_glass","3":"lime_concrete","4":"lime_concrete_powder","5":"lime_glazed_terracotta","6":"melon","7":"lime_wool_stairs","8":"lime_wool_slab","9":"lime_concrete_stairs","10":"lime_concrete_slab"},"19":{"0":"pink_wool","1":"pink_carpet","2":"pink_stained_glass","3":"pink_concrete","4":"pink_concrete_powder","5":"pink_glazed_terracotta","6":"pearlescent_froglight","7":"cherry_leaves","8":"pink_wool_stairs","9":"pink_wool_slab","10":"pink_concrete_stairs","11":"pink_concrete_slab"},"20":{"0":"gray_wool","1":"gray_carpet","2":"gray_stained_glass","3":"gray_concrete","4":"gray_concrete_powder","5":"gray_glazed_terracotta","6":"dead_tube_coral_block","7":"dead_brain_coral_block","8":"dead_bubble_coral_block","9":"dead_fire_coral_block","10":"dead_horn_coral_block","11":"tinted_glass","12":"acacia_wood","13":"dried_ghast","14":"gray_wool_stairs","15":"gray_wool_slab","16":"gray_concrete_stairs","17":"gray_concrete_slab"},"21":{"0":"light_gray_wool","1":"light_gray_carpet","2":"light_gray_stained_glass","3":"light_gray_concrete","4":"light_gray_concrete_powder","5":"light_gray_glazed_terracotta","6":"pale_moss_block","7":"pale_moss_carpet","8":"poplar_log","9":"stripped_poplar_log","10":"stripped_poplar_wood","11":"poplar_planks","12":"poplar_slab","13":"poplar_stairs","14":"poplar_pressure_plate","15":"poplar_shelf","16":"light_gray_wool_stairs","17":"light_gray_wool_slab","18":"light_gray_concrete_stairs","19":"light_gray_concrete_slab"},"22":{"0":"cyan_wool","1":"cyan_carpet","2":"cyan_stained_glass","3":"cyan_concrete","4":"cyan_concrete_powder","5":"cyan_glazed_terracotta","6":"prismarine","7":"prismarine_slab","8":"warped_roots","9":"warped_fungus","10":"cyan_wool_stairs","11":"cyan_wool_slab","12":"cyan_concrete_stairs","13":"cyan_concrete_slab"},"23":{"0":"purple_wool","1":"purple_carpet","2":"purple_stained_glass","3":"purple_concrete","4":"purple_concrete_powder","5":"purple_glazed_terracotta","6":"mycelium","7":"amethyst_block","8":"purple_wool_stairs","9":"purple_wool_slab","10":"purple_concrete_stairs","11":"purple_concrete_slab"},"24":{"0":"blue_wool","1":"blue_carpet","2":"blue_stained_glass","3":"blue_concrete","4":"blue_concrete_powder","5":"blue_glazed_terracotta","6":"blue_wool_stairs","7":"blue_wool_slab","8":"blue_concrete_stairs","9":"blue_concrete_slab"},"25":{"0":"brown_wool","1":"brown_carpet","2":"brown_stained_glass","3":"brown_concrete","4":"brown_concrete_powder","5":"brown_glazed_terracotta","6":"dark_oak_log","7":"dark_oak_planks","8":"dark_oak_slab","9":"spruce_log","10":"soul_sand","11":"soul_soil","12":"dark_oak_pressure_plate","13":"leaf_litter","14":"dark_oak_shelf","15":"brown_wool_stairs","16":"brown_wool_slab","17":"brown_concrete_stairs","18":"brown_concrete_slab"},"26":{"0":"green_wool","1":"green_carpet","2":"green_stained_glass","3":"green_concrete","4":"green_concrete_powder","5":"green_glazed_terracotta","6":"dried_kelp_block","7":"moss_block","8":"moss_carpet","9":"green_wool_stairs","10":"green_wool_slab","11":"green_concrete_stairs","12":"green_concrete_slab"},"27":{"0":"red_wool","1":"red_carpet","2":"red_stained_glass","3":"red_concrete","4":"red_concrete_powder","5":"red_glazed_terracotta","6":"bricks","8":"brick_slab","7":"nether_wart_block","9":"shroomlight","10":"mangrove_log","11":"mangrove_planks","12":"mangrove_slab","13":"mangrove_pressure_plate","14":"red_mushroom_block","15":"mangrove_shelf","16":"cinnabar","17":"polished_cinnabar","18":"cinnabar_bricks","19":"chiseled_cinnabar","20":"cinnabar_slab","21":"cinnabar_stairs","22":"polished_cinnabar_slab","23":"polished_cinnabar_stairs","24":"cinnabar_brick_slab","25":"cinnabar_brick_stairs","26":"red_poplar_leaves","27":"red_wool_stairs","28":"red_wool_slab","29":"red_concrete_stairs","30":"red_concrete_slab"},"28":{"0":"black_wool","1":"black_carpet","2":"black_stained_glass","3":"black_concrete","4":"black_concrete_powder","5":"black_glazed_terracotta","6":"coal_block","7":"obsidian","8":"crying_obsidian","9":"blackstone","10":"blackstone_slab","12":"basalt","11":"netherite_block","13":"polished_blackstone_pressure_plate","14":"sculk","15":"sculk_catalyst","16":"sculk_shrieker","17":"smooth_basalt","18":"black_wool_stairs","19":"black_wool_slab","20":"black_concrete_stairs","21":"black_concrete_slab"},"29":{"0":"gold_block","1":"light_weighted_pressure_plate","2":"raw_gold_block","3":"potent_sulfur"},"30":{"0":"diamond_block","1":"prismarine_bricks","4":"prismarine_brick_slab","2":"dark_prismarine","5":"dark_prismarine_slab","3":"beacon"},"31":{"0":"lapis_block"},"32":{"0":"emerald_block"},"33":{"0":"spruce_log","1":"spruce_planks","2":"spruce_slab","3":"oak_log","4":"jungle_log","5":"podzol","6":"spruce_pressure_plate","7":"mangrove_log","8":"mangrove_roots","9":"spruce_shelf","10":"poplar_log","11":"poplar_wood"},"34":{"0":"netherrack","1":"nether_bricks","2":"nether_brick_slab","3":"magma_block","4":"red_nether_bricks","5":"red_nether_brick_slab","6":"crimson_roots","7":"crimson_fungus"},"35":{"0":"white_terracotta","1":"calcite","2":"cherry_planks","3":"cherry_slab","4":"cherry_log","5":"stripped_cherry_log","6":"cherry_pressure_plate","7":"cherry_shelf"},"36":{"0":"orange_terracotta","1":"redstone_lamp","2":"resin_block","3":"resin_bricks","4":"resin_brick_slab","5":"resin_clump"},"37":{"0":"magenta_terracotta"},"38":{"0":"light_blue_terracotta"},"39":{"0":"yellow_terracotta","1":"shelf_mushroom"},"40":{"0":"lime_terracotta"},"41":{"0":"pink_terracotta","1":"stripped_cherry_log","2":"stripped_cherry_wood"},"42":{"0":"gray_terracotta","1":"tuff","2":"cherry_log","3":"cherry_wood","4":"tuff_slab"},"43":{"0":"light_gray_terracotta","1":"waxed_exposed_copper","2":"waxed_exposed_cut_copper_slab","3":"mud_bricks","4":"mud_brick_slab","5":"waxed_exposed_copper_chest","6":"waxed_exposed_copper_golem_statue","7":"waxed_exposed_lightning_rod"},"44":{"0":"cyan_terracotta","1":"mud"},"45":{"0":"purple_terracotta"},"46":{"0":"blue_terracotta"},"47":{"0":"brown_terracotta","1":"dripstone_block","2":"pointed_dripstone"},"48":{"0":"green_terracotta","1":"closed_eyeblossom"},"49":{"0":"red_terracotta","1":"decorated_pot"},"50":{"0":"black_terracotta"},"51":{"0":"crimson_nylium","1":"red_shrub"},"52":{"0":"crimson_stem","1":"stripped_crimson_stem","2":"crimson_planks","3":"crimson_slab","4":"crimson_pressure_plate","5":"crimson_shelf"},"53":{"0":"crimson_hyphae","1":"stripped_crimson_hyphae"},"54":{"0":"warped_nylium","1":"waxed_oxidized_copper","2":"waxed_oxidized_cut_copper_slab","3":"waxed_oxidized_copper_chest","4":"waxed_oxidized_copper_golem_statue","5":"waxed_oxidized_lightning_rod"},"55":{"0":"warped_stem","1":"stripped_warped_stem","2":"warped_planks","3":"warped_slab","4":"waxed_weathered_copper","5":"waxed_weathered_cut_copper_slab","6":"warped_pressure_plate","7":"warped_shelf","8":"waxed_weathered_copper_chest","9":"waxed_weathered_copper_golem_statue","10":"waxed_weathered_lightning_rod"},"56":{"0":"warped_hyphae","1":"stripped_warped_hyphae"},"57":{"0":"warped_wart_block"},"58":{"0":"deepslate","1":"cobbled_deepslate","2":"cobbled_deepslate_slab"},"59":{"0":"raw_iron_block"},"60":{"0":"glow_lichen","1":"verdant_froglight"},"61":{"0":"air"}}; // MapartCraft + Fork axopupelbruh (zusätzliche Blöcke wie moss_block, air)
@@ -2679,7 +2929,8 @@ function applyPlatform(key) {
       if (importDaProfile(d)) return;
       const list = (Array.isArray(d) ? d : d.presets || []).filter((x) => x && typeof x.name === 'string' && x.parts && typeof x.parts === 'object');
       if (!list.length) { status('No presets found in this file.', true); return; }
-      for (const p of list) { const i = userPresets.findIndex((x) => x.name === p.name); if (i >= 0) userPresets[i] = p; else userPresets.push(p); }
+      for (const p of list) { if (!PKINDS.includes(p.kind)) p.kind = kindOfParts(p.parts); const i = userPresets.findIndex((x) => x.name === p.name && pkind(x) === p.kind); if (i >= 0) userPresets[i] = p; else userPresets.push(p); }
+      splitTech(userPresets); migrateProjects(userPresets); // Tech mit Blöcken: Palette dazu; Project-Presets werden Tech / Image / Blocks
       savePresets(); fillPresets(); syncSave();
       status(`${list.length} preset${list.length > 1 ? 's' : ''} loaded.`);
     } catch (e) { status('Could not read the preset file.', true); }
@@ -2688,25 +2939,25 @@ function applyPlatform(key) {
   importPresetFile = importPresets;
   // Presets zurücksetzen: nur noch die mitgelieferten (eigene werden gelöscht), Upload-Feld und Link leer
   $('presetRestore').addEventListener('click', () => {
-    userPresets.length = 0; for (const p of SEED) userPresets.push(JSON.parse(JSON.stringify(p)));
+    const seeds = SEEDS(); for (const q of seeds) { const i = userPresets.findIndex((x) => x.name === q.name && pkind(x) === q.kind); if (i >= 0) userPresets.splice(i, 1); } userPresets.unshift(...seeds); seedIn(userPresets); // mitgelieferte wieder wie neu, eigene bleiben
     if (activePreset && !userPresets.some((x) => x.name === activePreset)) { setActive(null); baseline = null; }
     $('presetUpName').value = ''; $('presetLink').value = ''; linkSync();
-    savePresets(); fillPresets(); syncSave(); status(`Presets reset: ${SEED.map((p) => p.name).join(', ')}.`);
+    savePresets(); fillPresets(); syncSave(); fillManage(); status('Default presets restored (Tech, Image and Blocks) – your own presets stay.');
   });
   // Link-Feld: mit Inhalt grün (Knopf aktiv); der Link bleibt stehen, bis das Projekt gelöscht wird
   const linkSync = () => { $('presetLinkGo').disabled = !$('presetLink').value.trim(); };
-  const useLink = () => { const v = $('presetLink').value.trim(); if (!v) return; if (!importMcPalette(v)) status('No MapartCraft preset link (…?preset=…) found.', true); };
+  const useLink = () => { const v = $('presetLink').value.trim(); if (!v) return; if (!importMcPalette(v)) { status('No MapartCraft preset link (…?preset=…) found.', true); return; } savePresetAs('blocks', 'MapartCraft link'); lastPick.blocks = 'MapartCraft link'; afterChange(); pupClose(); status('MapartCraft link loaded and saved as the blocks preset «MapartCraft link» – rename it in Manage presets.'); };
   $('presetLink').addEventListener('input', linkSync);
   $('presetLink').addEventListener('paste', () => setTimeout(linkSync, 0)); // eingefügt: grün – übernommen wird erst mit ↵ / Enter
   $('presetLinkGo').addEventListener('click', useLink);
   $('presetLink').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); useLink(); } });
   // Neues Bild: gewähltes Preset wieder anwenden (statt Standard)
-  const reapplyPreset = () => { const p = userPresets.find((x) => x.name === activePreset); if (p) { applyParts(p.parts, false); markBaseline(p); } };
+  const reapplyPreset = () => { const p = userPresets.find((x) => pkind(x) === 'tech' && x.name === 'Staircase'); if (p) { markPick(p); applyParts(fullParts(p), false); } }; // Standard (nichts gewählt): Staircase mit seiner Palette
   // Mitgelieferte Presets – mit der Seite selbst erstellt (wie von Hand: Tech + Blocks gespeichert), einmal beim ersten Start;
   // danach normale Presets (änderbar, löschbar). Staircase: Classic, Under important (Support netherrack), Carpet- und Piston-Kästchen abgewählt → nur Full Blocks gewählt, die anderen bleiben wählbar; Piston Clear: Flat, Mud, ohne Full Blocks; Flat Carpet: Flat auf Ocean mit Glasplattform, nur Carpets; Color Suppression: Tech Color Suppression (CrubTech), Blöcke automatisch auf die Plattform-Palette gestellt.
   const SEED = [{"name":"Flat Carpet","parts":{"tech":{"mode":"flat","stairType":"classic","platform":"ocean","noobline":"none","support":"netherrack","where":"none","glass":true,"suppress":false,"cspType":"crubtech","cspGap":5,"cspDir":"east_to_west","cspWater":false,"noobV2":true,"surfV2":true,"whereV2":true},"blocks":{"cfg":{"version":"1.21.4","choice":{"6:f":"oak_leaves","8:f":"dirt","9:f":"cobblestone","30:f":"prismarine_bricks","58:f":"cobbled_deepslate"}},"userMode":"c","viewF":"","modeSel":{"cpf":["slot:1:p","slot:2:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f","minecraft:cobweb"],"cp":["slot:1:p","slot:2:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","minecraft:mud","minecraft:cobweb"],"cf":["slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f"],"pf":["slot:1:p","slot:2:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f","minecraft:cobweb"],"c":["slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","minecraft:mud"],"p":["slot:1:p","slot:2:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","minecraft:mud","minecraft:cobweb"],"f":["slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f"],"":["minecraft:mud"]}}}},{"name":"Piston Clear","parts":{"tech":{"mode":"flat","stairType":"classic","platform":"mud","noobline":"none","support":"netherrack","where":"none","glass":false,"suppress":false,"cspType":"crubtech","cspGap":5,"cspDir":"east_to_west","cspWater":false,"noobV2":true,"surfV2":true,"whereV2":true},"blocks":{"cfg":{"version":"1.21.4","choice":{"6:f":"oak_leaves","8:f":"dirt","9:f":"cobblestone","30:f":"prismarine_bricks","58:f":"cobbled_deepslate"}},"userMode":"cp","viewF":"","modeSel":{"cpf":["slot:1:p","slot:2:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","slot:34:p","slot:48:p","minecraft:mud","slot:6:p","slot:57:f","minecraft:cobweb"],"cp":["slot:1:p","slot:2:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","slot:34:p","slot:48:p","minecraft:mud","slot:6:p"],"cf":["slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:6:f"],"pf":["slot:1:p","slot:2:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","slot:34:p","slot:48:p","minecraft:mud","slot:6:p","slot:57:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","minecraft:cobweb"],"c":["slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","minecraft:mud"],"p":["slot:1:p","slot:2:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","slot:34:p","slot:48:p","minecraft:mud","slot:6:p","minecraft:cobweb"],"f":["slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:6:f"],"":["minecraft:mud"]}}}},{"name":"Staircase","parts":{"tech":{"mode":"classic","stairType":"classic","platform":"none","noobline":"none","support":"netherrack","where":"important","glass":false,"suppress":false,"cspType":"crubtech","cspGap":5,"cspDir":"east_to_west","cspWater":false,"noobV2":true,"surfV2":true,"whereV2":true},"blocks":{"cfg":{"version":"1.21.4","choice":{"6:f":"oak_leaves","8:f":"dirt","9:f":"cobblestone","30:f":"prismarine_bricks","58:f":"cobbled_deepslate"}},"userMode":"f","viewF":"","modeSel":{"cpf":["slot:1:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f","minecraft:cobweb"],"cp":["slot:1:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","minecraft:mud","minecraft:cobweb"],"cf":["slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f"],"pf":["slot:1:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f","minecraft:cobweb"],"c":["slot:13:p","slot:14:p","slot:15:p","slot:16:p","slot:17:p","slot:18:p","slot:19:p","slot:20:p","slot:21:p","slot:22:p","slot:23:p","slot:24:p","slot:25:p","slot:26:p","slot:27:p","slot:28:p","minecraft:mud"],"p":["slot:1:p","slot:5:p","slot:8:p","slot:9:p","slot:11:p","slot:12:p","slot:29:p","slot:33:p","slot:35:p","slot:36:p","slot:47:p","slot:49:p","slot:52:p","slot:55:p","slot:60:p","minecraft:mud","minecraft:cobweb"],"f":["slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:10:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f"],"":["minecraft:mud"]}}}},{"name":"Color Suppression","parts":{"tech":{"mode":"classic","stairType":"classic","platform":"none","noobline":"none","support":"netherrack","where":"none","glass":false,"suppress":true,"cspType":"crubtech","cspGap":5,"cspDir":"east_to_west","cspWater":false,"noobV2":true,"surfV2":true,"whereV2":true},"blocks":{"cfg":{"version":"1.21.4","choice":{"6:f":"bamboo_block","8:f":"jungle_planks","9:f":"cobblestone","30:f":"prismarine_bricks","58:f":"cobbled_deepslate","1:p":"none","2:p":"none","5:p":"none","8:p":"none","9:p":"none","11:p":"none","12:p":"none","13:p":"none","14:p":"none","15:p":"none","16:p":"none","17:p":"none","18:p":"none","19:p":"none","20:p":"none","21:p":"none","22:p":"none","23:p":"none","24:p":"none","25:p":"none","26:p":"none","27:p":"none","28:p":"none","29:p":"none","33:p":"none","35:p":"none","36:p":"none","47:p":"none","49:p":"none","52:p":"none","55:p":"none","60:p":"none","3:f":"tnt","0:f":"grass_block","4:f":"packed_ice","7:f":"clay","10:f":"none","31:f":"lapis_block","32:f":"emerald_block","37:f":"magenta_terracotta","38:f":"light_blue_terracotta","39:f":"yellow_terracotta","40:f":"lime_terracotta","41:f":"pink_terracotta","42:f":"gray_terracotta","43:f":"light_gray_terracotta","45:f":"purple_terracotta","46:f":"blue_terracotta","50:f":"black_terracotta","51:f":"crimson_nylium","53:f":"crimson_hyphae","54:f":"waxed_oxidized_copper","56:f":"warped_hyphae","59:f":"raw_iron_block","34:p":"none","48:p":"none","6:p":"none","57:f":"warped_wart_block","1:f":"birch_planks","2:f":"mushroom_stem","5:f":"iron_block","11:f":"oak_planks","12:f":"diorite","13:f":"white_concrete","14:f":"orange_concrete","15:f":"magenta_concrete","16:f":"light_blue_concrete","17:f":"yellow_concrete","18:f":"lime_concrete","19:f":"pink_concrete","20:f":"gray_concrete","21:f":"light_gray_concrete","22:f":"cyan_concrete","23:f":"purple_concrete","24:f":"blue_concrete","25:f":"brown_concrete","26:f":"green_concrete","27:f":"red_concrete","28:f":"black_concrete","29:f":"gold_block","33:f":"spruce_planks","35:f":"white_terracotta","36:f":"orange_terracotta","47:f":"brown_terracotta","49:f":"red_terracotta","52:f":"crimson_planks","55:f":"warped_planks","60:f":"verdant_froglight","34:f":"nether_bricks","48:f":"green_terracotta","44:f":"cyan_terracotta"}},"userMode":"f","viewF":"","modeSel":{"cpf":["slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f","minecraft:cobweb"],"cp":["minecraft:mud","minecraft:cobweb"],"cf":["slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f"],"pf":["slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f","minecraft:cobweb"],"c":["minecraft:mud"],"p":["minecraft:mud","minecraft:cobweb"],"f":["slot:3:f","slot:0:f","slot:4:f","slot:7:f","slot:30:f","slot:31:f","slot:32:f","slot:37:f","slot:38:f","slot:39:f","slot:40:f","slot:41:f","slot:42:f","slot:43:f","slot:45:f","slot:46:f","slot:50:f","slot:51:f","slot:53:f","slot:54:f","slot:56:f","slot:58:f","slot:59:f","minecraft:mud","slot:57:f","slot:1:f","slot:2:f","slot:5:f","slot:8:f","slot:9:f","slot:11:f","slot:12:f","slot:13:f","slot:14:f","slot:15:f","slot:16:f","slot:17:f","slot:18:f","slot:19:f","slot:20:f","slot:21:f","slot:22:f","slot:23:f","slot:24:f","slot:25:f","slot:26:f","slot:27:f","slot:28:f","slot:29:f","slot:33:f","slot:35:f","slot:36:f","slot:47:f","slot:49:f","slot:52:f","slot:55:f","slot:60:f","slot:34:f","slot:48:f","slot:44:f","slot:6:f"],"":["minecraft:mud"]}}}}]; // mitgelieferte Presets (auch für «Restore default presets»)
   try {
-    if (!localStorage.getItem('mapart-presets-seeded12')) {
+    if (false && !localStorage.getItem('mapart-presets-seeded12')) {
       const old = !!(localStorage.getItem('mapart-presets-seeded') || localStorage.getItem('mapart-presets-seeded3') || localStorage.getItem('mapart-presets-seeded4') || localStorage.getItem('mapart-presets-seeded5') || localStorage.getItem('mapart-presets-seeded6') || localStorage.getItem('mapart-presets-seeded7') || localStorage.getItem('mapart-presets-seeded9') || localStorage.getItem('mapart-presets-seeded10') || localStorage.getItem('mapart-presets-seeded11')); // frühere Versionen der mitgelieferten Presets ersetzen
       for (const p of SEED) { const i = userPresets.findIndex((x) => x.name === p.name); if (i >= 0 && old) userPresets[i] = p; else if (i < 0) userPresets.push(p); }
       savePresets(); localStorage.setItem('mapart-presets-seeded12', '1');
@@ -2719,6 +2970,207 @@ function applyPlatform(key) {
       userPresets.length = 0; userPresets.push(...ours, ...mine); savePresets(); localStorage.setItem('mapart-presets-order13', '1');
     }
   } catch (e) { /* ignorieren */ }
+  // ── eigene Tech-, Image- und Blocks-Presets in ihren Listen ──
+  const sameParts = (want, have) => Object.keys(want || {}).every((k) => stable(want[k]) === stable(have[k]));
+  const partsMatch = (p) => { // alle Teile des Presets (ohne Ebenen / Einstellungen) wie jetzt
+    if (p.parts.tech && !sameParts(p.parts.tech, tech)) return false;
+    if (p.parts.blocks && stable(p.parts.blocks) !== stable(capture(['blocks']).blocks)) return false;
+    if (p.parts.image && !PROCESS_KEYS.every((k) => String(p.parts.image[k] ?? BASE[k]) === String(opts[k]))) return false;
+    if (p.parts.size && (p.parts.size.mx !== sizeVal('mx') || p.parts.size.mz !== sizeVal('mz'))) return false;
+    return true;
+  };
+  // Ein Preset gilt als gewählt, wenn sein Teil und alle verknüpften Presets zum aktuellen Stand passen.
+  // Gleicher Inhalt bei mehreren: zuletzt gewähltes zuerst (lastPick), sonst das erste.
+  const lastPick = { tech: '', image: '', blocks: '' };
+  const markPick = (p) => { if (!p) return; const picks = { [pkind(p)]: p.name }; for (const q of ['tech', 'image', 'blocks']) if (q !== pkind(p)) { const l = linkPickFor(p, q); if (l) picks[q] = l.name; } Object.assign(lastPick, picks); };
+  function kindMatch(kind, ownOnly) { // ownOnly: nur der eigene Teil (für die Wahl unter mehreren Verknüpften)
+    let curB = null; const blocksNow = () => (curB === null ? (curB = stable(capture(['blocks']).blocks)) : curB);
+    const partOk = (k, part) => !!part && (k === 'tech' ? sameParts(part, tech) : k === 'image' ? PROCESS_KEYS.every((q) => String(part[q] ?? BASE[q]) === String(opts[q])) : stable(part) === blocksNow());
+    const ok = (p) => pkind(p) === kind && partOk(kind, p.parts[kind]) && (ownOnly || ['tech', 'image', 'blocks'].every((q) => { if (q === kind) return true; const L = linkedAll(p, q); return !L.length || L.some((l) => partOk(q, l.parts[q])); }));
+    const hits = []; userPresets.forEach((p, i) => { if (ok(p)) hits.push(i); });
+    if (!hits.length) return -1;
+    const pref = hits.find((i) => userPresets[i].name === lastPick[kind]);
+    return pref !== undefined ? pref : hits[0];
+  }
+  const techMatch = () => kindMatch('tech');
+  const imageMatch = () => kindMatch('image');
+  const blocksMatch = () => kindMatch('blocks');
+  const kindOpts = (kind) => userPresets.map((p, i) => (pkind(p) === kind ? `<option value="up:${i}">${escO(p.name)}</option>` : '')).join('');
+  const blockPal = $('blockPal'), techPre = $('techPreset');
+  function techPreSync() { const i = techMatch(); techPre.value = i >= 0 ? `up:${i}` : ''; if (i < 0) techPre.selectedIndex = -1; }
+  techPre.addEventListener('change', () => {
+    const v = techPre.value;
+    if (v === '__add' || v === '__manage') { techPreSync(); ddRefresh.forEach((f) => f()); if (v === '__add') inlineAdd(techPre); else pmgOpen(); return; }
+    const p = kindPreset(v); if (!p) return;
+    markPick(p); applyParts(fullParts(p), false); try { syncCfgSelects(); } catch (err) { /* ignorieren */ } ddRefresh.forEach((f) => f()); schedule(0);
+  });
+  function fillKindSelects() {
+    techPre.innerHTML = kindOpts('tech') + ADD_OPT; techPreSync();
+    presetEl.innerHTML = kindOpts('image') + ADD_OPT; showOpts();
+    blockPal.innerHTML = '<option value="none">–</option>' + kindOpts('blocks') + ADD_OPT; blockPalSync();
+    if (!$('pmgOv').hidden) fillManage();
+  }
+  function blockPalSync() { const i = blocksMatch(); blockPal.value = i >= 0 ? `up:${i}` : 'none'; }
+  imageShow = () => { const i = imageMatch(); return i >= 0 ? `up:${i}` : null; };
+  const kindRender = (o) => (o.value === '__add' ? ADD_HTML : o.value === '__manage' ? MANAGE_HTML : o.value.startsWith('up:') ? `<span>${escO(o.textContent)}</span>` : o.value === 'none' && o.closest('#blockPal') ? '<span class="name plain">–</span>' : null);
+  kindRenderFn = kindRender;
+  const kindPreset = (v) => (String(v).startsWith('up:') ? userPresets[+v.slice(3)] : null);
+  presetEl.addEventListener('change', (e) => {
+    const v = presetEl.value; if (v !== '__add' && v !== '__manage' && !v.startsWith('up:')) return;
+    e.stopImmediatePropagation();
+    if (v === '__add' || v === '__manage') { showOpts(); if (v === '__add') inlineAdd(presetEl); else pmgOpen(); return; }
+    const p = kindPreset(v); if (p) { markPick(p); applyParts(fullParts(p), false); schedule(0); }
+  }, true);
+  blockPal.addEventListener('change', () => {
+    const v = blockPal.value;
+    if (v === '__add' || v === '__manage') { blockPalSync(); ddRefresh.forEach((f) => f()); if (v === '__add') inlineAdd(blockPal); else pmgOpen(); return; }
+    const p = kindPreset(v); if (p) { markPick(p); applyParts(fullParts(p), false); schedule(0); }
+  });
+  ddRefresh.push(blockPalSync); // vor dem Knopf: Anzeige passt zum Stand
+  ddRefresh.push(techPreSync);
+  enhanceSelect(techPre, null, {
+    save: () => ({ st: capture(['tech', 'blocks']), sel: selSnap() }),
+    preview: (v) => { const p = kindPreset(v); if (p) { applyParts(fullParts(p), true); schedule(120); } },
+    restore: (snap, silent) => { applyParts(snap.st, true); selRestore(snap.sel); applyTech(); if (!silent) { ddRefresh.forEach((f) => f()); schedule(0); } },
+    render: (o) => kindRender(o) || escO(o.textContent), renderBtn: (o) => escO(o.textContent), cls: 'presetdd',
+  });
+  enhanceSelect(blockPal, null, {
+    save: () => ({ st: capture(['blocks']), sel: selSnap() }),
+    preview: (v) => { const p = kindPreset(v); if (p) { applyParts({ blocks: p.parts.blocks }, true); schedule(120); } },
+    restore: (snap, silent) => { applyParts(snap.st, true); selRestore(snap.sel); if (!silent) { ddRefresh.forEach((f) => f()); schedule(0); } },
+    render: (o) => kindRender(o) || escO(o.textContent), renderBtn: (o) => (o.value === 'none' ? '<span class="name plain">–</span>' : `<span class="ddtxt">${escO(o.textContent)}</span>`), cls: 'presetdd',
+  });
+  const LINK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  // Manage presets: alle nach Art mit Inhalt und Verknüpfungen; ✎ bearbeiten, × löschen
+  function fillManage() {
+    const box = $('presetManage'); let h = '';
+    for (const k of ['tech', 'image', 'blocks']) {
+      const list = userPresets.map((p, i) => [p, i]).filter(([p]) => pkind(p) === k);
+      h += `<div class="pmk">${KLABEL[k]}</div>`;
+      if (!list.length) { h += '<div class="pmempty">–</div>'; continue; }
+      for (const [p, i] of list) {
+        const ln = [];
+        for (const q of ['tech', 'image', 'blocks']) { // eigene Verknüpfungen und die, die auf dieses Preset zeigen
+          if (q === k) continue; const names = new Set();
+          for (const n of lkN(p, q)) names.add(n);
+          for (const x of userPresets) if (pkind(x) === q && lkN(x, k).includes(p.name)) names.add(x.name);
+          const ord = userPresets.filter((x) => pkind(x) === q && names.has(x.name)).map((x) => x.name); // in Listen-Reihenfolge
+          if (ord.length) ln.push(`${KLABEL[q]}: ${ord.map(escO).join(', ')}`);
+        }
+        h += `<div class="pmrow" data-i="${i}"><span class="pmn" title="${escO(p.name)}">${escO(p.name)}</span><span class="pmc">${escO(presetSummary(p))}</span>`
+          + `<span class="pmlink">${ln.length ? LINK_SVG + ln.join(', ') : ''}</span>`
+          + `<button type="button" class="pmed" title="Edit preset – name and links" aria-label="Edit preset">${PEN_SVG}</button><button type="button" class="pmdn" title="Download this preset" aria-label="Download preset">↓</button><button type="button" class="pmdel" title="Delete preset" aria-label="Delete preset">×</button></div>`;
+      }
+    }
+    box.innerHTML = h;
+  }
+  $('presetManage').addEventListener('click', (e) => {
+    const row = e.target.closest('.pmrow'); if (!row) return; const i = +row.dataset.i, p = userPresets[i]; if (!p) return;
+    if (e.target.closest('.pmed')) { pmOpen(pkind(p), i); return; }
+    if (e.target.closest('.pmdn')) { const all = [p]; for (const q of ['tech', 'image', 'blocks']) for (const l of linkedAll(p, q)) if (!all.includes(l)) all.push(l); downPresets(all, p.name); return; } // mit den verknüpften – beim Hochladen kommen sie mit
+    const b = e.target.closest('.pmdel'); if (!b) return;
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Delete?'; return; }
+    dropPreset(i); afterChange(); status(`Preset «${p.name}» deleted.`);
+  });
+  const SEEDS = () => { // Tech: Flat Carpet, Flat Full Block, Piston Clear, Staircase, Color Suppression – Blocks: Universal, Carpets, Full Blocks, Piston Clear, Color Suppression
+    const S = (n) => SEED.find((x) => x.name === n), J = (o) => JSON.parse(JSON.stringify(o));
+    const tech = [
+      ['Flat Carpet', S('Flat Carpet').parts.tech, 'Carpets'],
+      ['Flat Full Block', { ...TECH_DEFAULTS, platform: 'ocean', glass: false, noobline: 'none' }, 'Full Blocks'],
+      ['Piston Clear', S('Piston Clear').parts.tech, 'Piston Clear'],
+      ['Staircase', S('Staircase').parts.tech, 'Full Blocks'],
+      ['Color Suppression', S('Color Suppression').parts.tech, 'Color Suppression'],
+    ];
+    return [
+      ...tech.map(([name, t, b]) => ({ name, kind: 'tech', parts: { tech: J(t) }, links: { blocks: [b] } })),
+      ...Object.values(PRESETS).map((p) => ({ name: p.label, kind: 'image', parts: { image: { ...BASE, ...p.values } } })),
+      { name: 'Universal', kind: 'blocks', parts: { blocks: { cfg: { version: '1.21.4', choice: { ...EASY_CHOICE } }, userMode: 'cpf', viewF: '', modeSel: Object.fromEntries(MODES.map((m) => [m, nbList(defaultSel(m))])) } } }, // alle Blöcke, Block je Farbe wie Piston Clear (= Standard)
+      { name: 'Carpets', kind: 'blocks', parts: { blocks: J(S('Flat Carpet').parts.blocks) } }, // nur Carpets
+      { name: 'Full Blocks', kind: 'blocks', parts: { blocks: J(S('Staircase').parts.blocks) } }, // nur Full Blocks – für Flat Full Block und Staircase
+      { name: 'Piston Clear', kind: 'blocks', parts: { blocks: J(S('Piston Clear').parts.blocks) } },
+      { name: 'Color Suppression', kind: 'blocks', parts: { blocks: J(S('Color Suppression').parts.blocks) } },
+    ];
+  };
+  // Tech-Presets mit Blöcken (alt / aus Dateien): Blöcke werden eine eigene Block Palette, das Tech-Preset verknüpft sie
+  function migrateProjects(list) {
+    for (const p of list) if (p.link) { p.links = { ...(p.links || {}), blocks: p.link }; delete p.link; }
+    for (const p of [...list]) {
+      if (pkind(p) !== 'project') continue;
+      list.splice(list.indexOf(p), 1);
+      const made = {};
+      for (const k of ['tech', 'image', 'blocks']) {
+        if (!p.parts || !p.parts[k]) continue;
+        let name = p.name, have = list.find((x) => pkind(x) === k && x.name === name);
+        if (have && stable(have.parts[k]) !== stable(p.parts[k])) { name = `${p.name} (Project)`; have = list.find((x) => pkind(x) === k && x.name === name); }
+        if (!have) { have = { name, kind: k, parts: { [k]: p.parts[k] } }; list.push(have); }
+        made[k] = have;
+      }
+      for (const k in made) for (const q in made) if (q !== k) made[k].links = { ...(made[k].links || {}), [q]: made[q].name };
+    }
+  }
+  const splitTech = (list) => {
+    for (const p of [...list]) {
+      if (pkind(p) !== 'tech' || !p.parts || !p.parts.blocks) continue;
+      const bl = p.parts.blocks; delete p.parts.blocks;
+      let name = p.name, have = list.find((x) => pkind(x) === 'blocks' && x.name === name);
+      if (have && stable(have.parts.blocks) !== stable(bl)) { name = `${p.name} (Tech)`; have = list.find((x) => pkind(x) === 'blocks' && x.name === name); }
+      if (!have) list.push({ name, kind: 'blocks', parts: { blocks: bl } });
+      p.links = { ...(p.links || {}), blocks: name };
+    }
+  };
+  const seedIn = (list) => { // fehlende mitgelieferte einfügen (Tech und Image vorne in ihrer Reihenfolge)
+    const seeds = SEEDS(), mine = list.filter((x) => !seeds.some((q) => q.name === x.name && q.kind === pkind(x)));
+    const ours = seeds.map((q) => list.find((x) => x.name === q.name && pkind(x) === q.kind) || q);
+    list.length = 0; list.push(...ours, ...mine);
+  };
+  try { // einmal: alte Project-Presets Flat Carpet … werden Tech, Image-Stile werden Presets
+    if (!localStorage.getItem('mapart-presets-kinds2')) {
+      const sn = SEED.map((x) => x.name);
+      for (const p of userPresets) if (sn.includes(p.name) && pkind(p) === 'project') p.kind = 'tech';
+      seedIn(userPresets); savePresets(); localStorage.setItem('mapart-presets-kinds2', '1');
+      if (sn.includes(activePreset)) { setActive(null); setLast(''); }
+    }
+  } catch (e) { /* ignorieren */ }
+  try { // einmal: Blöcke aus Tech-Presets werden Block Palettes (verknüpft)
+    if (!localStorage.getItem('mapart-presets-link3')) { splitTech(userPresets); seedIn(userPresets); savePresets(); localStorage.setItem('mapart-presets-link3', '1'); }
+  } catch (e) { /* ignorieren */ }
+  try { // einmal: Project-Presets gibt es nicht mehr – ihr Tech, Image und Blocks werden eigene, miteinander verknüpfte Presets
+    if (!localStorage.getItem('mapart-presets-v4')) { migrateProjects(userPresets); savePresets(); localStorage.setItem('mapart-presets-v4', '1'); }
+  } catch (e) { /* ignorieren */ }
+  try { // einmal: «Flat» heisst jetzt «Flat Fullblock» (Ocean, nur Full Blocks); dazu die Paletten Universal und Flat Fullblock
+    if (!localStorage.getItem('mapart-presets-v5')) {
+      const i = userPresets.findIndex((x) => pkind(x) === 'tech' && x.name === 'Flat');
+      if (i >= 0) { userPresets.splice(i, 1); for (const q of userPresets) if (q.links && q.links.tech === 'Flat') q.links.tech = 'Flat Fullblock'; }
+      seedIn(userPresets); savePresets(); localStorage.setItem('mapart-presets-v5', '1');
+    }
+  } catch (e) { /* ignorieren */ }
+  try { // einmal: «Flat Fullblock» heisst «Flat Full Block», neue Reihenfolge der mitgelieferten
+    if (!localStorage.getItem('mapart-presets-v6')) {
+      for (const p of userPresets) { if (p.name === 'Flat Fullblock' && ['tech', 'blocks'].includes(pkind(p))) p.name = 'Flat Full Block'; if (p.links) for (const k in p.links) if (p.links[k] === 'Flat Fullblock') p.links[k] = 'Flat Full Block'; }
+      seedIn(userPresets); savePresets(); localStorage.setItem('mapart-presets-v6', '1');
+    }
+  } catch (e) { /* ignorieren */ }
+  try { // einmal: Paletten «Flat Carpet» → «Carpets», «Flat Full Block» → «Full Blocks»; «Staircase» (gleiche Blöcke) geht in «Full Block» auf; Verknüpfungen als Listen
+    if (!localStorage.getItem('mapart-presets-v7')) {
+      symLinks(userPresets);
+      const ren = (from, to) => { const p = userPresets.find((x) => pkind(x) === 'blocks' && x.name === from); if (!p || userPresets.some((x) => pkind(x) === 'blocks' && x.name === to)) return; p.name = to; for (const q of userPresets) if (q.links && q.links.blocks) q.links.blocks = lkN(q, 'blocks').map((n) => (n === from ? to : n)); };
+      ren('Flat Carpet', 'Carpets'); ren('Flat Full Block', 'Full Blocks');
+      const st = userPresets.findIndex((x) => pkind(x) === 'blocks' && x.name === 'Staircase'), fb = userPresets.find((x) => pkind(x) === 'blocks' && x.name === 'Full Blocks');
+      if (st >= 0 && fb && stable(userPresets[st].parts.blocks) === stable(fb.parts.blocks)) { for (const q of userPresets) if (q.links && q.links.blocks) q.links.blocks = [...new Set(lkN(q, 'blocks').map((n) => (n === 'Staircase' ? 'Full Blocks' : n)))]; userPresets.splice(st, 1); }
+      seedIn(userPresets); savePresets(); localStorage.setItem('mapart-presets-v7', '1');
+    }
+  } catch (e) { /* ignorieren */ }
+  try { // einmal: Paletten in der Mehrzahl – «Carpet» → «Carpets», «Full Block» → «Full Blocks»
+    if (!localStorage.getItem('mapart-presets-v8')) {
+      for (const [from, to] of [['Carpet', 'Carpets'], ['Full Block', 'Full Blocks']]) {
+        const p = userPresets.find((x) => pkind(x) === 'blocks' && x.name === from); if (!p || userPresets.some((x) => pkind(x) === 'blocks' && x.name === to)) continue;
+        p.name = to; for (const q of userPresets) if (q.links && q.links.blocks) q.links.blocks = lkN(q, 'blocks').map((n) => (n === from ? to : n));
+      }
+      seedIn(userPresets); savePresets(); localStorage.setItem('mapart-presets-v8', '1');
+    }
+  } catch (e) { /* ignorieren */ }
+  setActive(null); try { localStorage.removeItem('mapart-preset-last'); } catch (e) { /* ignorieren */ }
+  if (firstVisit) setTimeout(() => { try { reapplyPreset(); ddRefresh.forEach((f) => f()); fillPresets(); } catch (e) { /* ignorieren */ } }, 0); // nach dem Start: Flat Full Block mit Palette
   fillPresets(); syncSave(); markBaseline(userPresets.find((x) => x.name === activePreset));
   const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) || 0);
 
@@ -3184,14 +3636,13 @@ function applyPlatform(key) {
   // Auswahl je Kategorie: Vorschlag, alle oder eigene Auswahl
   function cmpItems(cat) {
     if (cat === 'presets') return [
-      ...Object.entries(PRESETS).map(([k, p]) => ({ v: 'img:' + k, label: p.label, sub: 'Image preset' })),
-      ...userPresets.map((p) => ({ v: 'usr:' + p.name, label: p.name, sub: 'My preset' })),
-    ];
+      ...['image', 'tech', 'blocks'].flatMap((kd) => userPresets.filter((p) => pkind(p) === kd).map((p) => ({ v: `usr:${kd}:${p.name}`, label: p.name, g: kd }))),
+    ].sort((a, b) => ['image', 'tech', 'blocks'].indexOf(a.g) - ['image', 'tech', 'blocks'].indexOf(b.g)); // gruppiert: Image, Tech, Blocks
     if (cat === 'strength') return ['25', '50', '75', '100', '125', '150'].map((v) => ({ v, label: `${v} %` }));
     if (cat === 'adjust') return ADJ.flatMap(([k, n]) => (k === 'gamma' ? [-10, 10] : [-20, -10, 10, 20]).map((d) => ({ v: `${k}:${d}`, label: `${n} ${d > 0 ? '+' : '−'}${Math.abs(d)}` })));
     return [...cmpSel(cat === 'color' ? 'space' : 'dither').options].map((o) => ({ v: o.value, label: o.textContent.trim() }));
   }
-  const cmpDefault = (cat) => (cat === 'presets' ? cmpItems(cat).filter((x) => x.v.startsWith('img:')).map((x) => x.v) : CMP_SUGGEST[cat]); // Standard: alle Image-Presets
+  const cmpDefault = (cat) => (cat === 'presets' ? cmpItems(cat).filter((x) => x.g === 'image').map((x) => x.v) : CMP_SUGGEST[cat]); // Standard: alle Image-Presets (auch eigene)
   const CMP_ALL = ['color', 'adjust']; // hier immer alle Optionen, ohne Auswahlliste
   const cmpChosen = (cat) => { const all = cmpItems(cat).map((x) => x.v); if (CMP_ALL.includes(cat)) return all; const p = cmp.pick[cat] || cmpDefault(cat); return all.filter((v) => p.includes(v)); };
   // Karten: Presets für sich, Dithering und Color einzeln oder miteinander kombiniert
@@ -3207,10 +3658,13 @@ function applyPlatform(key) {
           for (const q of PROCESS_KEYS) if (q in vals) j.opts[q] = vals[q];
           out.push({ name: p.label, sub: 'Image preset', job: j, cur: k === imgCur, apply: () => { presetEl.value = k; presetEl.dispatchEvent(new Event('change')); } });
         } else {
-          const name = v.slice(4), idx = userPresets.findIndex((p) => p.name === name); if (idx < 0) continue;
-          let job = null; try { job = cmpWith(userPresets[idx].parts, () => cmpBase()); } catch (e) { continue; }
+          const [, kd, ...nm] = v.split(':'), name = nm.join(':'), idx = userPresets.findIndex((p) => p.name === name && pkind(p) === kd); if (idx < 0) continue;
+          const pp = userPresets[idx], parts = fullParts(pp);
+          let job = null; try { job = cmpWith(parts, () => cmpBase()); } catch (e) { continue; }
           if (!job) continue;
-          out.push({ name, sub: 'My preset', job, cur: name === activePreset, apply: () => { upEl.value = String(idx); upEl.dispatchEvent(new Event('change')); } });
+          const cur = kd === 'project' ? name === activePreset : kd === 'tech' ? techMatch() === idx : kd === 'image' ? imageMatch() === idx : blocksMatch() === idx;
+          const sel = kd === 'project' ? upEl : kd === 'tech' ? techPre : kd === 'image' ? presetEl : blockPal;
+          out.push({ name, sub: PKIND_NAMES[kd], job, cur, apply: () => { sel.value = kd === 'project' ? String(idx) : `up:${idx}`; sel.dispatchEvent(new Event('change')); } });
         }
       }
       return out;
@@ -3245,7 +3699,7 @@ function applyPlatform(key) {
     if (!cmp.on) return;
     cmp.gen++; cmp.queue = []; cmp.done = 0;
     cmpHead();
-    const grid = $('cmpGrid'); grid.innerHTML = '';
+    const grid = $('cmpGrid'), keepY = cmp.keepUntil > Date.now() ? grid.scrollTop : null; grid.innerHTML = ''; // nach einer Wahl: gleiche Stelle bleiben
     const msg = (t) => { cmp.cards = []; grid.innerHTML = `<div class="cmpempty">${t}</div>`; cmpProg(); };
     const base = cmpBase();
     if (!base) return msg('Load a picture first – then the results show up here.');
@@ -3266,6 +3720,7 @@ function applyPlatform(key) {
     });
     if (cmp.note) { const n = document.createElement('div'); n.className = 'cmpempty'; n.textContent = 'No dithering chosen – strength has no effect. Pick a method under Dithering first.'; grid.appendChild(n); }
     cmpOrder(); cmpProg(); cmpEnsurePool(); cmpPump();
+    if (keepY !== null) grid.scrollTop = keepY;
   }
   function cmpPump() {
     if (!cmp.on) return;
@@ -3327,6 +3782,7 @@ function applyPlatform(key) {
   function cmpPick(i) { // übernehmen
     const c = cmp.cards[i]; if (!c) return;
     if (c.cur) return;
+    cmp.keepUntil = Date.now() + 3000; // die Ansicht springt nicht nach oben
     c.apply(); clearTimeout(cmp.timer); cmp.timer = setTimeout(cmpRun, 60); // gewählt: grün umrandet, man bleibt im Compare
   }
   const cmpStageH = () => { const st = document.querySelector('.stage'), m = document.querySelector('main'), was = m.classList.contains('cmpmode'); m.classList.remove('cmpmode'); $('cmpView').hidden = true; const h = st.getBoundingClientRect().height; if (was) { m.classList.add('cmpmode'); $('cmpView').hidden = false; } st.style.setProperty('--cmph', `${Math.round(h)}px`); }; // Höhe wie im normalen Modus
@@ -3357,7 +3813,7 @@ function applyPlatform(key) {
     const items = cmpItems(cat), chosen = new Set(cmpChosen(cat));
     pop.innerHTML = `<div class="pophead">${cat === 'presets' ? '' : '<button type="button" data-set="suggest">Suggested</button>'}<button type="button" data-set="all">All</button><button type="button" data-set="none">None</button></div>`
       + items.map((x, k) => {
-        const head = cat === 'presets' && (k === 0 || items[k - 1].v.slice(0, 4) !== x.v.slice(0, 4)) ? `<div class="pophd">${x.v.startsWith('img:') ? 'Image' : 'General presets'}</div>` : '';
+        const head = cat === 'presets' && (k === 0 || items[k - 1].g !== x.g) ? `<div class="pophd">${{ image: 'Image', project: 'Project', tech: 'Tech', blocks: 'Blocks' }[x.g]}</div>` : '';
         return `${head}<label><input type="checkbox" value="${x.v.replace(/"/g, '&quot;')}"${chosen.has(x.v) ? ' checked' : ''}><span></span></label>`;
       }).join('');
     pop.querySelectorAll('label').forEach((l, k) => { l.querySelector('span').textContent = items[k].label; });
@@ -5552,13 +6008,13 @@ function applyPlatform(key) {
     ['history', 'History', 'h'], ['view', 'Mapart ↔ Original', 'm'], ['grid', 'Grid on / off', 'g'], ['zoomIn', 'Zoom in', '+'], ['zoomOut', 'Zoom out', '-'],
     ['brushDown', 'Brush smaller', '['], ['brushUp', 'Brush bigger', ']'], ['done', 'Done (Move / Fill)', 'Enter'], ['help', 'Quick guide', '?'], ['settings', 'General settings', ','], ['pan', 'Pan the map (hold + drag)', 'Mouse1'],
   ];
-  const PANELS = [['preset', 'Preset', '.presetsec'], ['tech', 'Tech', '.techsec'], ['image', 'Image', '.side > .optsec:not(.presetsec):not(.techsec)'], ['blocks', 'Blocks', '.blocksec'],
+  const PANELS = [['tech', 'Tech', '.techsec'], ['image', 'Image', '.side > .optsec:not(.presetsec):not(.techsec)'], ['blocks', 'Blocks', '.blocksec'],
     ['size', 'Size', '.sizesec'], ['accuracy', 'Palette accuracy', '.accsec'], ['material', 'Material', '.matsec'], ['export', 'Download', '.dlsec']];
   const UI_DEFAULT = () => ({ theme: 'auto', font: 'pixel', tcolor: 'color', orig: 'true', bshow: 'both', mshow: 'color', lang: 'en', autosave: true, confirmDelete: true, keys: Object.fromEntries(KEY_ACTIONS.map((a) => [a[0], a[2]])),
-    panels: PANELS.map(([id], k) => ({ id, side: k < 4 ? 'left' : 'right', show: true })) });
+    panels: PANELS.map(([id], k) => ({ id, side: k < 3 ? 'left' : 'right', show: true })) });
   let UIS = UI_DEFAULT();
   try { const j = JSON.parse(localStorage.getItem('mapart-ui') || 'null'); if (j) UIS = { ...UIS, ...j, keys: { ...UIS.keys, ...(j.keys || {}) } }; } catch (e) { /* Standard */ }
-  PANELS.forEach(([id], k) => { if (!UIS.panels.some((p) => p.id === id)) UIS.panels.push({ id, side: k < 4 ? 'left' : 'right', show: true }); });
+  PANELS.forEach(([id], k) => { if (!UIS.panels.some((p) => p.id === id)) UIS.panels.push({ id, side: k < 3 ? 'left' : 'right', show: true }); });
   // nur «Palette accuracy» lässt sich ausblenden; alte Einträge (Anordnung, offene Einstellungen) fallen weg
   { const keep = Object.fromEntries(['accuracy'].map((id) => [id, (UIS.panels.find((p) => p.id === id) || {}).show !== false])); UIS.panels = UI_DEFAULT().panels; for (const id in keep) UIS.panels.find((p) => p.id === id).show = keep[id]; delete UIS.layout; delete UIS.open; delete UIS.arr; }
   const saveUI = () => { try { localStorage.setItem('mapart-ui', JSON.stringify(UIS)); } catch (e) { /* ignorieren */ } };

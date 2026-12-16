@@ -36,8 +36,8 @@ MapartLab builds upon the work of these projects – thank you!
 - **History list** – every step with tool, layer and block; jump back to any step, undone steps stay in grey and can be done again.
 - **Isometric 3D preview** with real block textures and shapes (carpets, plates, plants), platform, supports and noobline – for Color Suppression with both layers, the fillers and the glass floor.
 - **Material isolation in 2D and 3D** – click blocks in MATERIAL to see only them, also the staircase supports and the Color Suppression fillers. With the magic wand and fill you swap one block for another in a few clicks.
-- **Presets with layers** – save Tech, Image, Size, Blocks, general settings and chosen layers (e.g. your signature); download and upload them.
-- **Blocks from other sites** – upload a MapartCraft palette (`.txt`), paste a MapartCraft preset link or upload a DaMapArts profile to set your blocks.
+- **Presets** – Tech, Image and Blocks presets (Universal, Carpets, Full Blocks, Piston Clear, Color Suppression and your own). Save the current settings right in the list; link presets that belong together (choosing one also sets the others); edit, download and upload them in Manage presets.
+- **Blocks from other sites** – upload a MapartCraft palette (`.txt`), paste a MapartCraft preset link or upload a DaMapArts profile; it is saved as a blocks preset.
 - **Deep zoom** – zoom in until one block is about 20 points big, also on big map arts, to pick single blocks.
 - **Your own setup** – dark / light theme, pixel or readable font, preview backgrounds, and every keyboard shortcut can be changed.
 
