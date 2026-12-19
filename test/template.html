@@ -4013,7 +4013,13 @@ function applyPlatform(key) {
   }
   document.addEventListener('click', (e) => { if (cmp.popCat && !$('cmpPop').contains(e.target)) cmpPopClose(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cmp.popCat) cmpPopClose(); });
-  const cmpSharp = (c) => { const cv = c.el.querySelector('canvas'); if (cv) cv.style.imageRendering = cv.width > cv.clientWidth * (devicePixelRatio || 1) ? 'auto' : 'pixelated'; }; // verkleinert: weich statt Flimmern
+  // Alle Karten gleich: scharf (pixelated); nur wenn stark verkleinert (> 1,5×) weich gegen Flimmern. Gemessen an der Grösse der Karten
+  // im Raster (eine noch nicht ausgelegte Karte mit Breite 0 wurde früher fälschlich weich gezeichnet)
+  const cmpSharp = (c) => {
+    const cv = c.el.querySelector('canvas'); if (!cv) return;
+    const ref = [...$('cmpGrid').querySelectorAll('.cmpcard canvas')].map((x) => x.clientWidth).find((w) => w > 0) || 0;
+    cv.style.imageRendering = ref > 0 && cv.width > ref * (devicePixelRatio || 1) * 1.5 ? 'auto' : 'pixelated';
+  };
   const cmpSizeSet = () => { // − / +: 5 bis 2 Karten pro Reihe
     $('cmpGrid').style.setProperty('--cmpcols', String(cmp.cols));
     $('cmpZoomOut').disabled = cmp.cols >= 5; $('cmpZoomIn').disabled = cmp.cols <= 2;
