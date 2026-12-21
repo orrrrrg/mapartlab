@@ -1452,6 +1452,14 @@ function applyPlatform(key) {
     const ok = (c) => BLOCKS.some((b) => !b.platform && !b.alt && !b.full && blockCat(b) === c && blockOK(b));
     return (ok('c') ? 'c' : '') + (ok('p') ? 'p' : '') + 'f';
   };
+  // Bevorzugte Reihenfolge der Blockarten, aus TECH erraten: fester Boden → Piston-Blöcke; Glas über Ocean/Void → Carpets;
+  // Staircase und Color Suppression → Full Blocks. Gesperrte Arten fallen weg.
+  const catOrder = () => {
+    const pk = (BLOCKS.find((x) => x.platform) || {}).platformKey;
+    const o = tech.suppress || isStairs() ? 'fpc' : pk === 'ocean' || pk === 'void' ? (tech.glass ? 'cpf' : 'f') : 'pcf';
+    const a = allowedCats(); return o.split('').filter((c) => a.includes(c)).join('') || 'f';
+  };
+  const catRank = (b) => { const r = catOrder().indexOf(blockCat(b)); return r < 0 ? 9 : r; };
   // Warum eine Gruppe gesperrt ist (nur physikalische Gründe aus TECH) – für den Tooltip
   const catWhy = () => {
     if (tech.suppress && tech.cspType !== 'generic') return 'CrubTech – only full blocks stick to the slime. Choose Platform «2-Layer» in TECH to use them';
@@ -1581,6 +1589,8 @@ function applyPlatform(key) {
   const totalColours = new Set(blockColours).size;
 
   function updateBlockCount() {
+    try { subCache = null; } catch (e) { /* beim Start */ } // Auswahl geändert: Ersatz für abgewählte gemalte Blöcke neu bestimmen
+    try { penFollow(); } catch (e) { /* beim Start */ }
     if (uiFrozen) { uiDirty = true; return; }
     // Gezählt werden Kartenfarben der Blöcke, die in der aktuellen Auswahl (Kästchen oben) verfügbar oder angewählt sind
     const pu = BLOCKS.findIndex((b) => b.platform && platUnusable());
@@ -1603,6 +1613,7 @@ function applyPlatform(key) {
     el.addEventListener('click', () => {
       if (el.classList.contains('offcat')) { if (!catAllowed(b)) { showLockCause(b); return; } /* gesperrt durch TECH: überall gleich – TECH öffnet sich, die sperrende Einstellung blinkt */ const bx = $({ c: 'bmCarpet', p: 'bmPiston', f: 'bmFull' }[blockCat(b)]); /* geht mit dieser TECH nicht (z. B. Pflanzen ohne Erde darunter): TECH-Preset blinkt, sonst das abgewählte Kästchen */ bx.classList.remove('flash'); void bx.offsetWidth; bx.classList.add('flash'); bx.addEventListener('animationend', () => bx.classList.remove('flash'), { once: true }); return; } // Art oben abgewählt: das Kästchen blinkt rot
       enabled[i] = !enabled[i]; manual[i] = enabled[i];
+      handSel.delete(i); autoOff.delete(i); saveHand(); // von Hand gewählt: gilt
       el.setAttribute('aria-pressed', String(enabled[i]));
       // Kästchen oben folgen der Auswahl: an, sobald ein Block der Gruppe gewählt ist
       syncModeFromSel(); saveCustom(); showRows();
@@ -1941,7 +1952,7 @@ function applyPlatform(key) {
     try { if (isoOn) iso3d(false); } catch (e) { /* beim Start */ }
     jobId++; clearTimeout(timer); clearTimeout(recTimer);
     img = null; imgSrc = null; result = null; srcData = null; pending = null;
-    transFill = null; transMode = null; transMask = null; picPos = 1; carry = null; isolated.clear(); isoGone.clear(); clearEdits();
+    transFill = null; transMode = null; transMask = null; picPos = 1; carry = null; isolated.clear(); isoGone.clear(); clearEdits(); try { handSel.clear(); autoOff.clear(); saveHand(); } catch (e) { /* beim Start */ }
     try { setBgFill(null, true); } catch (e) { /* ignorieren */ }
     baseName = 'mapart'; $('fname').value = ''; $('split').value = 'all'; // Smart bleibt (Standard an)
     // auch alles Übrige auf Standard: Guide auf START, kein Werkzeug, Grid aus, Minecraft-Version, Einstellungsfelder zu
@@ -5030,6 +5041,29 @@ function applyPlatform(key) {
     supCache = { sig, tiles };
     return tiles;
   }
+  // Von Hand gezeichnet = in BLOCKS angewählt: ein nicht angewählter Block, mit dem gemalt wird, wird angewählt (handSel).
+  // Ist nichts mehr davon gezeichnet (Radierer, Undo), geht er wieder ab (autoOff) – Redo wählt ihn wieder an.
+  // Wählt man ihn selbst ab (Klick, Kästchen, Preset), gilt das: die gemalten Pixel nehmen dann den passenden angewählten Block (subOf).
+  const handSel = new Set(), autoOff = new Set();
+  try { const h = JSON.parse(localStorage.getItem('mapart-handsel') || '{}'); const ix = (n) => BLOCKS.findIndex((b) => b.nbt === n); (h.on || []).forEach((n) => { const i = ix(n); if (i >= 0) handSel.add(i); }); (h.off || []).forEach((n) => { const i = ix(n); if (i >= 0 && handSel.has(i)) autoOff.add(i); }); } catch (e) { /* nichts gespeichert */ }
+  const saveHand = () => { try { localStorage.setItem('mapart-handsel', JSON.stringify({ on: [...handSel].map((i) => BLOCKS[i].nbt), off: [...autoOff].map((i) => BLOCKS[i].nbt) })); } catch (e) { /* privat */ } };
+  function handUsed() {
+    const u = new Set(), add = (v) => { if (typeof v === 'number' && v >= 0 && v < BLOCKS.length && !BLOCKS[v].platform) u.add(v); };
+    for (const ed of edits.values()) if (ed.pen !== undefined) add(ed.pen);
+    for (const m of LAYERS) for (const v of m.values()) add(v);
+    return u;
+  }
+  function syncHandSel(pen) {
+    const u = handUsed(), set = (i, on) => { enabled[i] = manual[i] = on; ch = true; }; let ch = false;
+    if (pen !== undefined && pen !== null && pen >= 0 && pen < BLOCKS.length && !BLOCKS[pen].platform && !enabled[pen] && !BLOCKS[pen].unavail && !techLocked(BLOCKS[pen]) && u.has(pen)) { set(pen, true); handSel.add(pen); autoOff.delete(pen); }
+    for (const i of [...handSel]) {
+      if (!enabled[i] && !autoOff.has(i)) { handSel.delete(i); continue; } // selbst abgewählt: gilt
+      if (u.has(i) && !enabled[i]) { set(i, true); autoOff.delete(i); } else if (!u.has(i) && enabled[i]) { set(i, false); autoOff.add(i); }
+    }
+    saveHand();
+    if (!ch) return;
+    syncModeFromSel(); saveCustom(); BLOCKS.forEach((b, i) => blockRows[i].setAttribute('aria-pressed', String(enabled[i] || (!!manual[i] && techLocked(b))))); showRows(); updateBlockCount(); schedule();
+  }
   function materials() {
     if (uiFrozen) { uiDirty = true; return; }
     const el = $('mat');
@@ -5061,7 +5095,7 @@ function applyPlatform(key) {
     // Farben: wie viele Kartenfarben die Mapart braucht (ohne Plattform-Lücken) / wie viele in BLOCKS gewählt sind
     const usedCs = new Set(rows.filter((i) => !isMud(BLOCKS[i])).map((i) => BLOCKS[i].cs));
     const pu = BLOCKS.findIndex((b) => b.platform && platUnusable());
-    $('matCount').textContent = `${usedCs.size}/${new Set(BLOCKS.filter((b, i) => enabled[i] && i !== pu && !isMud(b)).map((b) => b.cs)).size}`;
+    $('matCount').textContent = `${usedCs.size}/${new Set([...BLOCKS.filter((b, i) => enabled[i] && i !== pu && !isMud(b)).map((b) => b.cs), ...usedCs]).size}`; // auch von Hand gemalte, nicht angewählte Farben
     updateEraser();
     if (rows.length === 0) { el.textContent = 'No blocks.'; el.className = 'empty'; return; }
     // Einheit oben wählbar: Dubs (Doppelkiste = 54 Stacks), Stacks (64), Items
@@ -5225,7 +5259,10 @@ function applyPlatform(key) {
     if (!to.hidden) { const o = to.getBoundingClientRect(); if (left + bar.offsetWidth + 8 > o.left && left < o.right) left = o.left - bar.offsetWidth - 8; } // nicht über den Werkzeug-Optionen
     bar.style.left = `${Math.max(4, left)}px`; bar.style.top = `${tb.bottom + 6}px`;
   }
-  $('deselBtn').onclick = (e) => { e.stopPropagation(); selPoly = null; selMask = null; selEdges = null; draw(); };
+  // Auswahl aufheben: auch die Anzeige «… blocks selected.» verschwindet
+  function selCount(m) { let n = 0; for (let i = 0; i < m.length; i++) n += m[i]; status(`${n.toLocaleString('de-CH')} block${n === 1 ? '' : 's'} selected.`); } // einzelne Pixel sieht man kaum: Anzahl zeigen (Lasso und Zauberstab gleich)
+  function clearSel() { selPoly = null; selMask = null; selEdges = null; draw(); const st = $('status'); if (/ selected\.$/.test(st.textContent)) status(''); }
+  $('deselBtn').onclick = (e) => { e.stopPropagation(); clearSel(); };
   $('lasso').onclick = (e) => {
     e.stopPropagation();
     if (tool === 'lasso' || tool === 'wand') { setTool(null); showSelMenu(false); return; }
@@ -5242,7 +5279,7 @@ function applyPlatform(key) {
 
   // Farbwahl: alle Blöcke als Farbfelder in Regenbogen-Reihenfolge, Name nur als Tooltip
   const paletteEl = $('palette');
-  // Farben für Pen und Fill: nur die gewählten (grünen) Blöcke aus BLOCKS; bei Staircase jede Farbe in ihren Abstufungen
+  // bei Staircase jede Farbe in ihren Abstufungen
   const TONE_NAMES = ['dark', 'normal', 'light'];
   // Reihenfolge der Palette: bunte Farben nach Farbton-Familie (Rot → Orange → Gelb → Grün → Blau → Lila → Pink),
   // innerhalb hell → dunkel; Grautöne (Weiss bis Schwarz) am Schluss
@@ -5263,9 +5300,30 @@ function applyPlatform(key) {
   };
   const palFam = BLOCKS.map((b, i) => palKey(i)[0]);
   const palOrder = BLOCKS.map((b, i) => i).sort((a, b) => { const ka = palKey(a), kb = palKey(b); return ka[0] - kb[0] || ka[1] - kb[1]; });
+  // Farben für Pen und Fill: alle Blöcke der Palette, die in der Liste stehen – auch nicht angewählte (lila) –, ausser denen,
+  // die TECH sperrt (blass, unter der Linie); «none» und in der Version fehlende Blöcke nie. Ersatzblöcke wie in der Liste.
+  const paintable = (i) => { const b = BLOCKS[i]; if (b.platform) return !platUnusable(); if (b.unavail || techLocked(b)) return false; return !b.alt || enabled[i] || altOn(b, blockMode.includes('f') ? blockMode : blockMode + 'f'); };
+  // Ein Feld pro Kartenfarbe. Welcher Block dahinter steht: 1. angewählte dieser Farbe, sonst Arten mit Kästchen an, sonst alle;
+  // darunter der Block, der am meisten auf der Karte ist, dann die Blockart, die auf der Karte am meisten vorkommt,
+  // dann die Reihenfolge aus TECH (catOrder).
+  function palPick() {
+    const cnt = new Map(), tc = { c: 0, p: 0, f: 0 };
+    if (result) for (const i of result.indices) if (i !== MAPART.NONE) cnt.set(i, (cnt.get(i) || 0) + 1);
+    cnt.forEach((n, i) => { const b = BLOCKS[i]; if (b && !b.platform) tc[blockCat(b)] += n; });
+    const grp = new Map();
+    for (const i of palOrder) if (paintable(i)) { const b = BLOCKS[i], k = b.platform ? 'plat' : b.cs; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(i); }
+    const pick = new Set();
+    for (const g of grp.values()) {
+      const sel = g.filter((i) => enabled[i]), on = g.filter((i) => blockMode.includes(blockCat(BLOCKS[i])));
+      const pool = sel.length ? sel : on.length ? on : g;
+      pool.sort((x, y) => (cnt.get(y) || 0) - (cnt.get(x) || 0) || tc[blockCat(BLOCKS[y])] - tc[blockCat(BLOCKS[x])] || catRank(BLOCKS[x]) - catRank(BLOCKS[y]));
+      pick.add(pool[0]);
+    }
+    return palOrder.filter((i) => pick.has(i));
+  }
   function renderPalette() {
     const tset = MAPART.TECH[tech.mode].tones;
-    const list = palOrder.filter((i) => enabled[i] && !(BLOCKS[i].platform && platUnusable()));
+    const list = palPick();
     paletteEl.classList.toggle('shades', !!tset);
     paletteEl.style.gridTemplateColumns = `repeat(${tset ? 5 * tset.length : 11}, 20px)`;
     paletteEl.innerHTML = list.length ? list.map((i, k) => (tset ? tset : [null]).map((t) => {
@@ -5276,8 +5334,16 @@ function applyPlatform(key) {
     markPen();
   }
   const markPen = () => paletteEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.i) === penBlock && (b.dataset.t === undefined ? penTone === null : Number(b.dataset.t) === penTone))));
+  // Wird der Block des Stifts abgewählt (Kästchen, Preset, Klick), nimmt der Stift das Feld seiner Farbe – sonst würde
+  // weiteres Malen ihn wieder anwählen. Ein bewusst gewählter, nicht angewählter Block bleibt (war nie angewählt).
+  let penWasOn = null;
+  function penFollow() {
+    const on = !!enabled[penBlock];
+    if (penWasOn && !on && result) { const b = BLOCKS[penBlock], k = palPick().find((i) => (b.platform ? BLOCKS[i].platform : BLOCKS[i].cs === b.cs)); if (k !== undefined && k !== penBlock) { setPen(k, penTone); penWasOn = !!enabled[k]; return; } }
+    penWasOn = on;
+  }
   function setPen(i, t = null) {
-    penBlock = i; penTone = t; // penTone: fester Ton bei Staircase (0 dunkel, 1 normal, 2 hell), null = automatisch
+    penBlock = i; penTone = t; try { penWasOn = !!enabled[i]; } catch (e) { /* beim Start */ } // penTone: fester Ton bei Staircase (0 dunkel, 1 normal, 2 hell), null = automatisch
     const rgb = t === null ? BLOCKS[i].rgb : MAPART.TONES[BLOCKS[i].cs][t];
     $('colourSw').style.background = `rgb(${rgb})`;
     $('colour').title = `Colour: ${blockId(BLOCKS[i])}${t === null ? '' : ` (${TONE_NAMES[t]})`}`;
@@ -5411,7 +5477,22 @@ function applyPlatform(key) {
     applyBg(); ddRefresh.forEach((f) => f());
   }
   function setBgFill(i, noHist) { setBg(i === null || i === undefined ? null : { type: 'color', c: `#${BLOCKS[i].rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}` }, noHist); } // alte Aufrufe
-  const pixValue = (p) => {
+  // Gemalter Block, der nicht (mehr) angewählt ist: wird wie beim Umrechnen durch einen angewählten ersetzt – gleiche Farbe
+  // in der Reihenfolge der Blockarten (catOrder), sonst die nächste Farbe. Die Zeichnung selbst bleibt (wieder anwählen = zurück).
+  let subCache = null;
+  const subOf = (v) => {
+    if (v === MAPART.NONE || v < 0 || v >= BLOCKS.length || enabled[v] || BLOCKS[v].platform) return v;
+    if (!subCache) subCache = new Map();
+    if (subCache.has(v)) return subCache.get(v);
+    const b = BLOCKS[v], cand = BLOCKS.map((x, i) => i).filter((i) => enabled[i] && !BLOCKS[i].platform && catAllowed(BLOCKS[i]));
+    let best = v;
+    const same = cand.filter((i) => BLOCKS[i].cs === b.cs).sort((x, y) => catRank(BLOCKS[x]) - catRank(BLOCKS[y]));
+    if (same.length) best = same[0];
+    else if (cand.length) { const L = lab(b.rgb); let bd = Infinity; for (const i of cand) { const M = lab(BLOCKS[i].rgb), d = (L[0] - M[0]) ** 2 + (L[1] - M[1]) ** 2 + (L[2] - M[2]) ** 2; if (d < bd) { bd = d; best = i; } } }
+    subCache.set(v, best); return best;
+  };
+  const pixValue = (p) => subOf(pixValueRaw(p));
+  const pixValueRaw = (p) => {
     const pl = picLayer();
     for (let k = 10; k >= 1; k--) { // von oben nach unten: erste Ebene mit Block gewinnt; Ebene 0 ist nur Anzeige
       if (layerOff.has(k)) continue;
@@ -5526,7 +5607,7 @@ function applyPlatform(key) {
   });
   const endStroke = () => {
     if (!stroke) return;
-    if (stroke.length) { stroke.label = `${tool === 'erase' ? 'Eraser' : 'Pen'} · ${layerTitle(layer)}${tool === 'erase' ? '' : ` · ${blockId(BLOCKS[penBlock])}`}`; histPush(stroke); undoState(); queueRecovery(); }
+    if (stroke.length) { stroke.label = `${tool === 'erase' ? 'Eraser' : 'Pen'} · ${layerTitle(layer)}${tool === 'erase' ? '' : ` · ${blockId(BLOCKS[penBlock])}`}`; syncHandSel(tool === 'erase' ? null : penBlock); histPush(stroke); undoState(); queueRecovery(); }
     stroke = null; lastPt = null;
     materials(); draw();
   };
@@ -5704,7 +5785,7 @@ function applyPlatform(key) {
       putCells(s, true);
       if (s.isoAdd !== undefined) { isolated.delete(s.isoAdd); isoGone.delete(s.isoAdd); } // Füllen hatte die Farbe in die Material-Ansicht genommen
       let rn = false; DRAWN.forEach((n) => { if (autoNamed.has(n) && n !== picPos && !LAYERS[n].size) { delete layerNames[n]; autoNamed.delete(n); rn = true; } }); if (rn) ddRefresh.forEach((f) => f()); // leere Ebene: Name weg
-      materials(); draw(); queueRecovery();
+      syncHandSel(); materials(); draw(); queueRecovery();
     }
     future.push(r); undoState();
   }
@@ -5724,7 +5805,7 @@ function applyPlatform(key) {
       putCells(r.after, false);
       if (s.isoAdd !== undefined && (isolated.size || isoGone.size)) isolated.add(s.isoAdd);
       layerNames = r.names; autoNamed.clear(); r.auto.forEach((k) => autoNamed.add(k)); ddRefresh.forEach((f) => f());
-      materials(); draw(); queueRecovery();
+      syncHandSel(); materials(); draw(); queueRecovery();
     }
     history.push(s); undoState();
   }
@@ -6133,7 +6214,7 @@ function applyPlatform(key) {
     const pts = lassoPts; lassoPts = null;
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     // Klick ohne Ziehen hebt die Auswahl auf
-    if (pts.length < 3 || Math.max(...xs) - Math.min(...xs) < 1 || Math.max(...ys) - Math.min(...ys) < 1) { selPoly = null; selMask = null; selEdges = null; draw(); return; }
+    if (pts.length < 3 || Math.max(...xs) - Math.min(...xs) < 1 || Math.max(...ys) - Math.min(...ys) < 1) { clearSel(); return; }
     const W = result.w, H = result.h, m = new Uint8Array(W * H);
     // Zeilenweise füllen: Pixel zählt, wenn seine Mitte im Umriss liegt
     for (let y = Math.max(0, Math.floor(Math.min(...ys))); y < Math.min(H, Math.ceil(Math.max(...ys))); y++) {
@@ -6147,7 +6228,7 @@ function applyPlatform(key) {
         for (let x = Math.max(0, Math.ceil(xsec[k] - 0.5)); x <= Math.min(W - 1, Math.floor(xsec[k + 1] - 0.5)); x++) m[y * W + x] = 1;
       }
     }
-    selPoly = pts; selMask = m; selEdges = maskEdges(m, W, H); draw();
+    selPoly = pts; selMask = m; selEdges = maskEdges(m, W, H); draw(); selCount(m);
   }
   // Magic Wand: Klick wählt die zusammenhängenden Pixel desselben Blocks (wie in Photoshop mit Toleranz 0). Shift: zur Auswahl dazu.
   function magicWand([x, y], add) {
@@ -6158,7 +6239,7 @@ function applyPlatform(key) {
       // Material angewählt: Klick auf einen gezeigten Block wählt diese Blöcke – Toleranz 0 nur die berührenden (auch schräg),
       // höher auch über Lücken hinweg (bis 15 Blöcke), 100 alle in der Map. Klick daneben: die leere Fläche dort
       const start = y * W + x;
-      if (!inReg(x, y)) { if (!add) { selPoly = null; selMask = null; selEdges = null; draw(); } return; }
+      if (!inReg(x, y)) { if (!add) { clearSel(); } return; }
       const on = isolated.has(idx[start]), want = (q) => isolated.has(idx[q]) === on;
       if (on && wandTol >= 100) {
         for (let py = reg.y0; py < reg.y0 + reg.h; py++) for (let px = reg.x0; px < reg.x0 + reg.w; px++) { const p = py * W + px; if (isolated.has(idx[p])) m[p] = 1; }
@@ -6182,7 +6263,7 @@ function applyPlatform(key) {
       }
     } else {
       const start = y * W + x, k = idx[start];
-      if (k === MAPART.NONE || !inReg(x, y)) { if (!add) { selPoly = null; selMask = null; selEdges = null; draw(); } return; }
+      if (k === MAPART.NONE || !inReg(x, y)) { if (!add) { clearSel(); } return; }
       const stack = [start]; m[start] = 1;
       const rg = result.rgba, lim = (wandTol / 100 * 441.7) ** 2, s0 = start * 4; // Toleranz: auch ähnliche Farben
       const near = (q) => wandTol > 0 && idx[q] !== MAPART.NONE && (rg[q * 4] - rg[s0]) ** 2 + (rg[q * 4 + 1] - rg[s0 + 1]) ** 2 + (rg[q * 4 + 2] - rg[s0 + 2]) ** 2 <= lim;
@@ -6195,9 +6276,9 @@ function applyPlatform(key) {
         }
       }
     }
-    if (!m.some(Boolean)) { selPoly = null; selMask = null; selEdges = null; draw(); return; }
+    if (!m.some(Boolean)) { clearSel(); return; }
     selPoly = null; selMask = m; selEdges = maskEdges(m, W, H); draw();
-    let n = 0; for (let i = 0; i < m.length; i++) n += m[i]; status(`${n.toLocaleString('de-CH')} block${n === 1 ? '' : 's'} selected.`); // einzelne Pixel sieht man kaum: Anzahl zeigen
+    selCount(m);
   }
   // Fill (Farbeimer): Auswahl füllen; ohne Auswahl die zusammenhängenden Pixel desselben Blocks;
   // sind in MATERIAL Blöcke angewählt, genügt ein Klick für alles, was die Vorschau zeigt
@@ -6228,7 +6309,7 @@ function applyPlatform(key) {
     const st = [];
     m.forEach((on, p) => { if (on) penAt(p, st); });
     if (!st.length && isoAdd !== null) isolated.delete(isoAdd);
-    if (st.length) { if (isoAdd !== null) st.isoAdd = isoAdd; st.label = `Fill · ${layerTitle(layer)} · ${blockId(BLOCKS[penBlock])}`; histPush(st); undoState(); queueRecovery(); }
+    if (st.length) { if (isoAdd !== null) st.isoAdd = isoAdd; st.label = `Fill · ${layerTitle(layer)} · ${blockId(BLOCKS[penBlock])}`; syncHandSel(penBlock); histPush(st); undoState(); queueRecovery(); }
     materials(); draw();
   }
   function eraseSelection() {
@@ -6236,13 +6317,13 @@ function applyPlatform(key) {
     const ed = isolated.size ? { excl: [...isolated] } : { pen: MAPART.NONE };
     const st = [];
     selMask.forEach((on, p) => { if (on) eraseAt(p, st, ed); });
-    if (st.length) { st.label = `Selection erased · ${layerTitle(layer)}`; histPush(st); undoState(); queueRecovery(); }
+    if (st.length) { st.label = `Selection erased · ${layerTitle(layer)}`; syncHandSel(); histPush(st); undoState(); queueRecovery(); }
     materials(); draw();
   }
   window.addEventListener('keydown', (e) => {
     if (typing()) return;
     if (selMask && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); eraseSelection(); }
-    if (selMask && e.key === 'Escape') { selPoly = null; selMask = null; selEdges = null; draw(); }
+    if (selMask && e.key === 'Escape') { clearSel(); }
   });
   // ── Allgemeine Einstellungen (Zahnrad oben links): Design, Schrift, Sprache, Panels, Tastenkürzel, Allgemeines ──
   const I18N = /*__I18N__*/;
